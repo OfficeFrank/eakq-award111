@@ -16,7 +16,7 @@ export function VoteConfirmDialog({ categories, nominees, initialSlug, onClose }
   const [slug, setSlug] = useState(initialSlug);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
-  const [completed, setCompleted] = useState<{ category: string; nominee: string } | null>(null);
+  const [completed, setCompleted] = useState<{ category: string; nominee: string; nextSlug: string | null } | null>(null);
   const { drafts, choose } = useVoteDrafts();
   const { user, configured, loading, refresh } = useKickSession();
   const category = categories.find(c => c.slug === slug) || categories[0];
@@ -39,7 +39,7 @@ export function VoteConfirmDialog({ categories, nominees, initialSlug, onClose }
       const next = categories.find(c => c.slug !== slug && drafts[c.slug] && !user.voted.includes(c.slug));
       choose(category.slug, null);
       await refresh();
-      if (next) setSlug(next.slug); else setCompleted({ category: category.name, nominee: choice.name });
+      setCompleted({ category: category.name, nominee: choice.name, nextSlug: next?.slug || null });
     } catch { setError('تعذر تأكيد الإرسال. تحقق من تصويتك قبل المحاولة مجددًا.'); await refresh(); }
     finally { setSending(false); }
   }
@@ -55,8 +55,10 @@ export function VoteConfirmDialog({ categories, nominees, initialSlug, onClose }
         <p className="vote-confirm-brand" dir="ltr">EAKQ AWARDS / 2026</p>
         {completed ? <>
           <h2 id="vote-confirm-title">تم تأكيد صوتك</h2>
-          <ShareVote category={completed.category} nominee={completed.nominee} />
-          <div className="vote-confirm-actions"><button className="button button-primary" onClick={onClose}>إغلاق</button>
+          <ShareVote category={completed.category} nominee={completed.nominee} initiallyOpen />
+          <div className="vote-confirm-actions">{completed.nextSlug ?
+            <button className="button button-primary" onClick={() => { setSlug(completed.nextSlug!); setCompleted(null); }}>مراجعة الفئة التالية</button> :
+            <button className="button button-primary" onClick={onClose}>إغلاق</button>}
             <Link className="text-link" href="/vote/review" onClick={onClose}>مراجعة أصواتي</Link></div>
         </> : <>
         <p className="nominee-step">الفئة <b dir="ltr">{String(categories.indexOf(category) + 1).padStart(2, '0')} / {String(categories.length).padStart(2, '0')}</b></p>

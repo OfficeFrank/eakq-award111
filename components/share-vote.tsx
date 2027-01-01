@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Share2 } from 'lucide-react';
 
-export function ShareVote({ category, nominee }: { category: string; nominee: string }) {
+export function ShareVote({ category, nominee, initiallyOpen = false }: { category: string; nominee: string; initiallyOpen?: boolean }) {
   const [message, setMessage] = useState('');
   const url = 'https://eakq-award.vercel.app/vote';
   const text = `صوّت لـ ${nominee} في فئة ${category} ضمن Eakq Awards`;
@@ -15,7 +15,7 @@ export function ShareVote({ category, nominee }: { category: string; nominee: st
     try { await navigator.share({ title: 'صوتي في Eakq Awards', text, url }); }
     catch (error) { if (!(error instanceof Error && error.name === 'AbortError')) setMessage('تعذرت المشاركة. استخدم أحد الخيارات أدناه.'); }
   }
-  return <details className="share-vote">
+  return <details className="share-vote" open={initiallyOpen}>
     <summary><Share2 size={16} /> مشاركة صوتك</summary>
     <p>{text}</p>
     <div className="share-actions">
