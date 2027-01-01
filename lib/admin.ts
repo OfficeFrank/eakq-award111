@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { getPool } from './db';
 import { signValue, verifyValue, cookieOptions, votingIp, sameOrigin } from './kick-auth';
 import { normalizeCountdown } from './countdown.mjs';
+import { orderNominees, saveNomineeOrder } from './nominee-order.mjs';
 
 export const ADMIN_COOKIE = 'eakq_admin';
 const AGE = 60 * 60 * 8;
@@ -51,20 +52,28 @@ export function adminCookieOptions() { return cookieOptions(process.env.NODE_ENV
 
 export async function adminData() {
   const pool = getPool()!;
-  const [categories, accounts, countdown] = await Promise.all([
+  const [categories, accounts, countdown, nominees, orders] = await Promise.all([
     pool.query('SELECT slug,name,status,description FROM categories WHERE active ORDER BY sort_order,id'),
     pool.query(`SELECT k.kick_id,k.username,k.display_name,k.avatar_url,
       (SELECT value FROM website_settings WHERE key='nomineeDiscord:' || k.kick_id) AS discord,
       array_agg(c.slug ORDER BY c.sort_order) FILTER (WHERE n.active AND c.active) AS categories
       FROM kick_accounts k JOIN nominees n ON n.kick_id=k.kick_id JOIN categories c ON c.id=n.category_id
       GROUP BY k.kick_id HAVING bool_or(n.active AND c.active) ORDER BY k.username`),
-    pool.query("SELECT value FROM website_settings WHERE key='resultsAnnouncementAt'")
+    pool.query("SELECT value FROM website_settings WHERE key='resultsAnnouncementAt'"),
+    pool.query(`SELECT n.id::text AS id,c.slug AS "categorySlug",k.username,k.display_name AS name
+      FROM nominees n JOIN categories c ON c.id=n.category_id JOIN kick_accounts k ON k.kick_id=n.kick_id
+      WHERE n.active AND c.active ORDER BY n.created_at,n.id`),
+    pool.query("SELECT key,value FROM website_settings WHERE key LIKE 'nomineeOrder:%'")
   ]);
+  const ordering = Object.fromEntries(orders.rows.map(r => [r.key.slice('nomineeOrder:'.length), r.value]));
+  const rosters = Object.fromEntries(categories.rows.map(c => [c.slug, [] as { id: string; name: string; username: string }[]]));
+  for (const n of orderNominees(nominees.rows as { id: string; categorySlug: string; name: string; username: string }[], ordering))
+    rosters[n.categorySlug].push({ id: n.id, name: n.name, username: n.username });
   return { categories: categories.rows.map(r => r.slug === 'personality' ? { ...r, name: 'أكثر شخص ياخذ كليبات',
     description: r.description === 'فئة مرحة للحضور ذي الطابع الفكاهي الخاص.' ? 'للمشارك الذي يحصل على أكثر الكليبات من لحظات مجتمع eakq.' : r.description } : r), accounts: accounts.rows.map(r => ({
     kickId: r.kick_id, username: r.username, displayName: r.display_name, avatar: r.avatar_url,
     discord: r.discord?.username || '', discordId: r.discord?.id || '', categories: r.categories
-  })), target: countdown.rows[0]?.value || null };
+  })), rosters, target: countdown.rows[0]?.value || null };
 }
 export async function lookupKick(username: string) {
   if (!/^[a-zA-Z0-9_-]{1,25}$/.test(username)) throw new AdminError('أدخل اسم مستخدم Kick صالحًا.');
@@ -151,7 +160,13 @@ export async function saveAdminAccount(input: Record<string, unknown>) {
 }
 export async function adminAction(input: Record<string, unknown>) {
   const pool = getPool()!;
-  if (input.action === 'lookup') {
+  if (input.action === 'order') {
+    try { await saveNomineeOrder(pool, input.slug, input.ids); }
+    catch (error) {
+      if (error instanceof Error && /^(الترتيب|الفئة|تغيرت)/.test(error.message)) throw new AdminError(error.message);
+      throw error;
+    }
+  } else if (input.action === 'lookup') {
     return { profile: await lookupKick(String(input.username || '').trim().replace(/^@/, '')) };
   } else if (input.action === 'countdown') {
     const target = normalizeCountdown(input.target);

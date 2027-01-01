@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { CalendarClock, LogOut, ShieldCheck, UsersRound, ListChecks, ChartNoAxesCombined, FileText } from 'lucide-react';
+import { CalendarClock, LogOut, ShieldCheck, UsersRound, ListChecks, ChartNoAxesCombined, FileText, ListOrdered } from 'lucide-react';
 import { AdminLiveStats } from './admin-live-stats';
+import { AdminNomineeOrder } from './admin-nominee-order';
 
 type Category = { slug: string; name: string; status: string; description: string };
 type Account = { kickId: string; username: string; displayName: string; avatar: string | null; discord: string; discordId: string; categories: string[] };
-type Data = { categories: Category[]; accounts: Account[]; target: string | null };
+type Data = { categories: Category[]; accounts: Account[]; target: string | null;
+  rosters: Record<string, { id: string; name: string; username: string }[]> };
 type Form = Omit<Account, 'kickId' | 'avatar'> & { kickId?: string; avatar: string };
 const emptyForm = (): Form => ({ username: '', displayName: '', avatar: '', discord: '', discordId: '', categories: [] });
 const statuses: Record<string, string> = { not_started: 'لم يبدأ', open: 'مفتوح', closed: 'مغلق', announced: 'أُعلنت النتائج' };
@@ -31,7 +33,7 @@ export function AdminPanel() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [password, setPassword] = useState('');
-  const [tab, setTab] = useState<'nominees' | 'countdown' | 'statuses' | 'descriptions' | 'live'>('nominees');
+  const [tab, setTab] = useState<'nominees' | 'order' | 'countdown' | 'statuses' | 'descriptions' | 'live'>('nominees');
   const [form, setForm] = useState<Form>(emptyForm);
   const [date, setDate] = useState('');
   const [search, setSearch] = useState('');
@@ -124,7 +126,7 @@ export function AdminPanel() {
       <button onClick={logout} disabled={busy}><LogOut size={16} /> تسجيل الخروج</button>
     </header>
     <nav className="admin-tabs" aria-label="أقسام الإدارة">
-      {([['nominees','المرشحون',UsersRound],['countdown','العداد',CalendarClock],['statuses','حالة الفئات',ListChecks],['descriptions','أوصاف الجوائز',FileText],['live','التصويت المباشر',ChartNoAxesCombined]] as const).map(([id,label,Icon]) =>
+      {([['nominees','المرشحون',UsersRound],['order','ترتيب المرشحين',ListOrdered],['countdown','العداد',CalendarClock],['statuses','حالة الفئات',ListChecks],['descriptions','أوصاف الجوائز',FileText],['live','التصويت المباشر',ChartNoAxesCombined]] as const).map(([id,label,Icon]) =>
         <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => { setTab(id); setMessage(''); }}><Icon size={17} />{label}</button>)}
     </nav>
     {message && <p className="admin-message" role="status">{message}</p>}
@@ -164,6 +166,8 @@ export function AdminPanel() {
         </article>)}</div>
       </section>
     </div>}
+    {tab === 'order' && <AdminNomineeOrder categories={data.categories} rosters={data.rosters || {}} busy={busy}
+      onSave={(slug, ids) => run({ action: 'order', slug, ids }, 'تم حفظ ترتيب المرشحين.')} />}
     {tab === 'descriptions' && <section className="admin-surface">
       <h2>أوصاف بطاقات الجوائز</h2><p>عدّل وصف كل فئة ثم احفظه.</p>
       <div className="admin-description-list">{data.categories.map(c => <form key={`${c.slug}:${c.description}`} onSubmit={async event => {

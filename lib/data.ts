@@ -4,6 +4,7 @@ import catalog from './catalog-data.json';
 import type { Category, Nominee, SiteData, SiteSettings, VotingStatus } from './types';
 import { readLocalCountdown } from './countdown-store.mjs';
 import { readLocalRoster, localRosterNominees } from './nominee-roster.mjs';
+import { orderNominees } from './nominee-order.mjs';
 
 const defaultSettings: SiteSettings = {
   heading: 'eakq Awards',
@@ -60,7 +61,7 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
         JOIN categories c ON c.id = w.category_id
         JOIN nominees n ON n.id = w.nominee_id
         WHERE c.active AND n.active AND c.status = 'announced' AND w.published_at IS NOT NULL`),
-      pool.query('SELECT key, value FROM website_settings WHERE key = ANY($1::text[])', [Object.keys(defaultSettings)])
+      pool.query("SELECT key, value FROM website_settings WHERE key = ANY($1::text[]) OR key LIKE 'nomineeOrder:%'", [Object.keys(defaultSettings)])
     ]);
     const stored = Object.fromEntries(settings.rows.map(r => [r.key, r.value]));
     const effective: SiteSettings = {
@@ -76,7 +77,7 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
         shieldImage: r.slug === 'personality' ? null : r.shield_image,
         shieldModel: r.slug === 'personality' ? null : r.shield_model
       } satisfies Category)),
-      nominees: nominees.rows.map(r => ({
+      nominees: orderNominees(nominees.rows.map(r => ({
         id: String(r.id), categorySlug: r.category_slug, kickId: r.kick_id,
         username: r.username, displayName: r.display_name, avatar: r.avatar_url,
         profileUrl: r.profile_url, description: r.description,
@@ -85,7 +86,8 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
         kickVerified: !String(r.kick_id).startsWith('manual:'),
         votes: effective.publicStatistics && (r.status === 'open' || r.status === 'closed' || r.status === 'announced')
           ? Number(r.vote_count) : null
-      } satisfies Nominee)),
+      } satisfies Nominee)), Object.fromEntries(settings.rows.filter(r => r.key.startsWith('nomineeOrder:'))
+        .map(r => [r.key.slice('nomineeOrder:'.length), r.value]))),
       winners: winners.rows.map(r => ({ categorySlug: r.category_slug, nomineeId: String(r.nominee_id) })),
       settings: effective,
       unavailable: false

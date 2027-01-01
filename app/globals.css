@@ -537,6 +537,17 @@ body:has(.nominee-dialog[open]) { overflow: hidden; }
 .admin-description-list, .admin-live { display: grid; gap: 16px; }
 .admin-description-list form { padding-block: 12px; border-bottom: 1px solid #414147; }
 .admin-description-list textarea { width: 100%; resize: vertical; padding: 10px; color: #eee; background: #141417; border: 1px solid #515158; border-radius: 8px; font: inherit; }
+.admin-order { max-width: 760px; }
+.admin-order > label { max-width: 400px; }
+.admin-order-list { display: grid; gap: 8px; list-style: none; padding: 0; margin: 16px 0; }
+.admin-order-list li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #222226; border: 1px solid #414147; border-radius: 10px; }
+.admin-order-number { color: var(--muted); min-width: 24px; text-align: center; font-variant-numeric: tabular-nums; }
+.admin-order-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.admin-order-name small { display: block; color: var(--muted); text-align: start; }
+.admin-order-list .admin-actions { flex-wrap: nowrap; }
+.admin-order-list button { min-width: 38px; min-height: 38px; padding: 6px; }
+.admin-order-actions { margin-top: 12px; }
+.admin-order .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .admin-totals { display: flex; gap: 12px; margin-block: 14px; }
 .admin-totals strong, .admin-stat-card { padding: 12px; border: 1px solid #414147; border-radius: 10px; background: #222226; }
 .admin-totals strong { font-size: 24px; }
