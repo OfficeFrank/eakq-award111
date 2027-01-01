@@ -11,6 +11,7 @@ import { Footer } from '@/components/footer';
 import { VoteDraftsProvider } from '@/components/vote-drafts-provider';
 import { KickSessionProvider } from '@/components/kick-session-provider';
 import { WaveBackground } from '@/components/wave-background';
+import { SiteLoader } from '@/components/site-loader';
 import { getSiteData } from '@/lib/data';
 
 export const metadata: Metadata = {
@@ -23,6 +24,8 @@ export const dynamic = 'force-dynamic';
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const { settings, categories } = await getSiteData();
   return <html lang="ar" dir="rtl"><body>
+    <noscript><style>{'.site-loader{display:none!important}'}</style></noscript>
+    <SiteLoader logoUrl={settings.logoUrl} />
     <WaveBackground />
     <KickSessionProvider><VoteDraftsProvider categorySlugs={categories.map(c => c.slug)}>
     <a className="skip-link" href="#main-content">انتقل إلى المحتوى</a>
