@@ -7,7 +7,7 @@ export async function GET(request: Request) {
   if (!config) return Response.json({ error: 'لم يُضبط تسجيل الدخول بعد.' }, { status: 503 });
   const params = new URL(request.url).searchParams;
   const username = params.get('username')?.trim().replace(/^@/, '') || '';
-  if (!/^[a-zA-Z0-9_]{1,25}$/.test(username)) {
+  if (!/^[a-zA-Z0-9_-]{1,25}$/.test(username)) {
     return NextResponse.redirect(config.origin + '/login?error=username', 303);
   }
   const state = randomToken();

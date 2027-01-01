@@ -79,7 +79,7 @@ export function AdminPanel() {
   }
   async function findKick() {
     const username = form.username.trim().replace(/^@/, '');
-    if (form.kickId || !/^[a-zA-Z0-9_]{1,25}$/.test(username)) return;
+    if (form.kickId || !/^[a-zA-Z0-9_-]{1,25}$/.test(username)) return;
     const version = ++lookupVersion.current;
     setLooking(true); setLookupNote('جارٍ جلب صورة Kick…');
     try {
@@ -87,8 +87,8 @@ export function AdminPanel() {
       if (version !== lookupVersion.current) return;
       if (!profile) { setLookupNote('لم تظهر قناة بهذا الاسم. يمكنك الحفظ يدويًا وإضافة صورة برابط.'); return; }
       autoAvatar.current = profile.avatar || '';
-      setForm(f => ({ ...f, avatar: f.avatar || profile.avatar || '', displayName: f.displayName || profile.displayName || '' }));
-      setLookupNote(profile.avatar ? 'تم جلب صورة الحساب من Kick.' : 'وجدنا الحساب، ولم تتوفر صورته.');
+      setForm(f => ({ ...f, username: profile.username, avatar: f.avatar || profile.avatar || '', displayName: f.displayName || profile.displayName || '' }));
+      setLookupNote(profile.username.toLowerCase() !== username.toLowerCase() ? `وجدنا رابط Kick باسم ${profile.username}. تحقق من الحساب قبل الحفظ.` : profile.avatar ? 'تم جلب صورة الحساب من Kick.' : 'وجدنا الحساب، ولم تتوفر صورته.');
     } catch (e) {
       if (version === lookupVersion.current) setLookupNote(e instanceof Error ? e.message : 'تعذر جلب صورة Kick.');
     } finally { if (version === lookupVersion.current) setLooking(false); }

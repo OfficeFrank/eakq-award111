@@ -7,7 +7,7 @@ export function KickConnectForm() {
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const clean = username.trim().replace(/^@/, '').toLowerCase();
-    if (!/^[a-z0-9_]{1,25}$/.test(clean)) { setError('اكتب اسم مستخدم Kick صحيحًا بدون مسافات.'); return; }
+    if (!/^[a-z0-9_-]{1,25}$/.test(clean)) { setError('اكتب اسم مستخدم Kick صحيحًا بدون مسافات.'); return; }
     window.location.href = `/api/auth/kick?username=${encodeURIComponent(clean)}`;
   }
   return <form onSubmit={submit} style={{ display: 'grid', gap: 12, maxWidth: 420 }}>

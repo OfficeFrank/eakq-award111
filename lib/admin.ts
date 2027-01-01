@@ -66,7 +66,7 @@ export async function adminData() {
   })), target: countdown.rows[0]?.value || null };
 }
 export async function lookupKick(username: string) {
-  if (!/^[a-zA-Z0-9_]{1,25}$/.test(username)) throw new AdminError('أدخل اسم مستخدم Kick صالحًا.');
+  if (!/^[a-zA-Z0-9_-]{1,25}$/.test(username)) throw new AdminError('أدخل اسم مستخدم Kick صالحًا.');
   const { KICK_CLIENT_ID, KICK_CLIENT_SECRET } = process.env;
   if (!KICK_CLIENT_ID || !KICK_CLIENT_SECRET) throw new AdminError('ربط Kick غير مهيأ.', 503);
   const tokenResponse = await fetch('https://id.kick.com/oauth/token', {
@@ -75,12 +75,18 @@ export async function lookupKick(username: string) {
   });
   if (!tokenResponse.ok) throw new AdminError('تعذر الاتصال بـ Kick.', 502);
   const token = await tokenResponse.json();
-  const response = await fetch('https://api.kick.com/public/v1/channels?slug=' + encodeURIComponent(username.toLowerCase()), {
+  const exact = username.toLowerCase();
+  const alternate = exact.replace(/[_-]/g, c => c === '_' ? '-' : '_');
+  const query = new URLSearchParams({ slug: exact });
+  if (alternate !== exact) query.append('slug', alternate);
+  const response = await fetch('https://api.kick.com/public/v1/channels?' + query, {
     headers: { Authorization: 'Bearer ' + token.access_token }, cache: 'no-store', signal: AbortSignal.timeout(15000)
   });
   if (!response.ok) throw new AdminError('تعذر البحث في Kick. تحقق من اسم الحساب وصلاحية قراءة القناة.', 502);
   const body = await response.json();
-  const channel = Array.isArray(body.data) && body.data.find((c: { slug?: string }) => c.slug?.toLowerCase() === username.toLowerCase());
+  const channels = Array.isArray(body.data) ? body.data : [];
+  const channel = channels.find((c: { slug?: string }) => c.slug?.toLowerCase() === exact) ||
+    channels.find((c: { slug?: string }) => c.slug?.toLowerCase() === alternate);
   if (!channel || !/^[0-9]{1,19}$/.test(String(channel.broadcaster_user_id))) return null;
   const id = String(channel.broadcaster_user_id);
   const userResponse = await fetch('https://api.kick.com/public/v1/users?id=' + encodeURIComponent(id), {
@@ -93,12 +99,12 @@ export async function lookupKick(username: string) {
 }
 export async function saveAdminAccount(input: Record<string, unknown>) {
   const pool = getPool()!;
-  const username = String(input.username || '').trim().replace(/^@/, '');
+  let username = String(input.username || '').trim().replace(/^@/, '');
   const displayName = String(input.displayName || '').trim().slice(0, 100) || username;
   let avatar = String(input.avatar || '').trim();
   const discord = String(input.discord || '').trim().replace(/^@/, '');
   const discordId = String(input.discordId || '').trim();
-  if (!/^[a-zA-Z0-9_]{1,25}$/.test(username)) throw new AdminError('أدخل اسم مستخدم Kick صالحًا.');
+  if (!/^[a-zA-Z0-9_-]{1,25}$/.test(username)) throw new AdminError('أدخل اسم مستخدم Kick صالحًا.');
   if (avatar && (avatar.length > 2000 || !/^https:\/\//i.test(avatar))) throw new AdminError('أدخل رابط صورة يبدأ بـ HTTPS.');
   if (discord && !/^[a-zA-Z0-9_.-]{2,32}$/.test(discord)) throw new AdminError('اسم Discord غير صالح.');
   if (discordId && !/^[0-9]{17,20}$/.test(discordId)) throw new AdminError('معرّف Discord غير صالح.');
@@ -116,6 +122,7 @@ export async function saveAdminAccount(input: Record<string, unknown>) {
   if (!kickId) {
     const profile = await lookupKick(username);
     kickId = profile?.id || 'manual:' + randomUUID();
+    if (profile) username = profile.username;
     if (!avatar && profile?.avatar) avatar = profile.avatar;
   } else if (!avatar && !kickId.startsWith('manual:')) {
     const profile = await lookupKick(username);
