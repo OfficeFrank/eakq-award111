@@ -60,7 +60,8 @@ export async function adminData() {
       GROUP BY k.kick_id HAVING bool_or(n.active AND c.active) ORDER BY k.username`),
     pool.query("SELECT value FROM website_settings WHERE key='resultsAnnouncementAt'")
   ]);
-  return { categories: categories.rows, accounts: accounts.rows.map(r => ({
+  return { categories: categories.rows.map(r => r.slug === 'personality' ? { ...r, name: 'أكثر شخص ياخذ كليبات',
+    description: r.description === 'فئة مرحة للحضور ذي الطابع الفكاهي الخاص.' ? 'للمشارك الذي يحصل على أكثر الكليبات من لحظات مجتمع eakq.' : r.description } : r), accounts: accounts.rows.map(r => ({
     kickId: r.kick_id, username: r.username, displayName: r.display_name, avatar: r.avatar_url,
     discord: r.discord?.username || '', discordId: r.discord?.id || '', categories: r.categories
   })), target: countdown.rows[0]?.value || null };

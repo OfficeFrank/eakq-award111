@@ -338,6 +338,23 @@ function makeSmile(g) {
   }
   tube(g,[[-.30,1.53,.10],[-.16,1.39,.10],[0,1.36,.10],[.16,1.39,.10],[.30,1.53,.10]],.054,bright);
 }
+function makeClips(g) {
+  stem(g, 1.15);
+  const board = new THREE.Group();
+  g.add(board); board.position.y = 1.65; board.rotation.y = -.16; board.rotation.z = -.06;
+  extrude(board, roundRect(1.45,.94,.13), side, 0,-.10,0,.29,.045);
+  extrude(board, roundRect(1.32,.80,.10), copper, 0,-.10,.16,.07,.022);
+  extrude(board, roundRect(1.15,.62,.08), inset, 0,-.10,.21,.04,.014);
+  extrude(board, polygon([[-.18,-.34],[-.18,.13],[.25,-.10]]), bright, 0,0,.26,.055,.018);
+  const arm = new THREE.Group(); board.add(arm); arm.position.set(-.03,.48,0); arm.rotation.z=.18;
+  extrude(arm, roundRect(1.48,.22,.055), copper, 0,0,.02,.26,.025);
+  for (let i=0;i<5;i++) {
+    const x=-.60+i*.28;
+    extrude(arm, polygon([[x,-.085],[x+.13,-.085],[x+.23,.085],[x+.10,.085]]), inset, 0,0,.17,.025,.005);
+  }
+  const pin=add(board,new THREE.CylinderGeometry(.085,.085,.10,24),bright,-.62,.38,.20);
+  pin.rotation.x=Math.PI/2;
+}
 function makeEye(g) {
   stem(g, 1.31);
   const s = new THREE.Shape();
@@ -358,7 +375,7 @@ function makeChampion(g) {
 }
 const designs = {
   mod: makeMod, art: makeBrush, 'active-mod': makeHourglass, discord: makeChat,
-  luck: makeBolt, personality: makeLock, viewer: makeSmile, rival: makeEye, champion: makeChampion,
+  luck: makeBolt, personality: makeClips, viewer: makeSmile, rival: makeEye, champion: makeChampion,
   signature: makeSignature
 };
 

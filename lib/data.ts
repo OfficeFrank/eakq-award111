@@ -69,9 +69,12 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
     };
     return {
       categories: categories.rows.map(r => ({
-        slug: r.slug, name: r.name, description: r.description, symbol: r.symbol,
+        slug: r.slug, name: r.slug === 'personality' ? 'أكثر شخص ياخذ كليبات' : r.name,
+        description: r.slug === 'personality' && r.description === 'فئة مرحة للحضور ذي الطابع الفكاهي الخاص.'
+          ? 'للمشارك الذي يحصل على أكثر الكليبات من لحظات مجتمع eakq.' : r.description, symbol: r.symbol,
         status: r.status as VotingStatus, nomineeCount: Number(r.nominee_count),
-        shieldImage: r.shield_image, shieldModel: r.shield_model
+        shieldImage: r.slug === 'personality' ? null : r.shield_image,
+        shieldModel: r.slug === 'personality' ? null : r.shield_model
       } satisfies Category)),
       nominees: nominees.rows.map(r => ({
         id: String(r.id), categorySlug: r.category_slug, kickId: r.kick_id,
