@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowDown, ArrowLeft, Trophy } from 'lucide-react';
 import { AmbientTrophy } from '@/components/ambient-trophy';
+import { CardCorners } from '@/components/card-corners';
 import { AwardGrid } from '@/components/award-grid';
 import { ResultsCountdown } from '@/components/results-countdown';
 import { AutoRefresh } from '@/components/auto-refresh';
@@ -14,7 +15,8 @@ export default async function Home() {
     <AutoRefresh />
     <section className="hero-section">
       <div className="wrap">
-        <div className="hero-panel">
+        <div className="hero-panel playing-card">
+          <CardCorners />
           <div className="hero-copy">
             <span className="hero-status"><i />{status}</span>
             <h1 dir="auto">{settings.heading}</h1>

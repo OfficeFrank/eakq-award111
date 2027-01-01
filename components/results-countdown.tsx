@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Clock3 } from 'lucide-react';
 import { countdownParts } from '@/lib/countdown.mjs';
+import { CardCorners } from './card-corners';
 
 export function ResultsCountdown({ target, initialNow }: { target: string | null; initialNow: number }) {
   const [now, setNow] = useState(initialNow);
@@ -20,7 +21,8 @@ export function ResultsCountdown({ target, initialNow }: { target: string | null
   const units = [
     ['أيام', parts?.days], ['ساعات', parts?.hours], ['دقائق', parts?.minutes], ['ثوانٍ', parts?.seconds]
   ] as const;
-  return <section className="countdown-panel" aria-labelledby="countdown-title">
+  return <section className="countdown-panel playing-card" aria-labelledby="countdown-title">
+    <CardCorners />
     <div className="countdown-copy">
       <span className="countdown-icon"><Clock3 size={21} /></span>
       <div>
