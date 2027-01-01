@@ -20,7 +20,7 @@ export default async function Home() {
           <CardCorners />
           <div className="hero-copy">
             <span className="hero-status"><i />{status}</span>
-            <h1 aria-label="Eakq Aawaed 2026"><span className="hero-title" dir="ltr">Eakq Aawaed</span>
+            <h1 aria-label="Eakq Awards 2026"><span className="hero-title" dir="ltr">Eakq Awards</span>
               <YearMark />
             </h1>
             {settings.awardDate && <p className="hero-date">{settings.awardDate}</p>}

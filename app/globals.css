@@ -11,8 +11,9 @@
   --silver-bright: #f1f2f5;
   --silver-mid: #aeb1bb;
   --silver-dark: #858995;
-  --arabic: "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif;
-  --display-arabic: "Changa", "IBM Plex Sans Arabic", Tahoma, sans-serif;
+  --arabic: var(--font-thmanyah), "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif;
+  --display-arabic: var(--arabic);
+  --display-latin: "Changa", "Space Grotesk", Arial, sans-serif;
   --latin: "Space Grotesk", Arial, sans-serif;
 }
 
@@ -98,7 +99,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset:
 .hero-status i, .status i { width: 7px; height: 7px; border-radius: 50%; background: #97979e; }
 .hero-status i, .status i.open { background: #eee; box-shadow: 0 0 9px #ffffff65; }
 .hero-copy h1 { margin: 4px 0 0; text-align: right; color: #f6f6f6; }
-.hero-title { display: block; font: 800 clamp(34px, 3.7vw, 60px)/1.4 var(--display-arabic); letter-spacing: 0; overflow-wrap: anywhere; }
+.hero-title { display: block; font: 800 clamp(34px, 3.7vw, 60px)/1.4 var(--display-latin); letter-spacing: 0; overflow-wrap: anywhere; }
 .hero-year { position: relative; display: block; width: min(100%, 400px); margin: 4px 0 0 auto; filter: drop-shadow(0 4px 8px #0009); }
 .hero-year svg { display: block; width: 100%; height: auto; overflow: visible; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
