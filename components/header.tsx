@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, LogIn, X, Vote, ArrowRight, Menu, House, Trophy, Info } from 'lucide-react';
 import { Brand } from './brand';
+import { KickConnectForm } from './kick-connect-form';
 import { useVoteDrafts } from './vote-drafts-provider';
 import { shieldArt } from '@/lib/presentation';
 import { MAX_VOTE_CHOICES } from '@/lib/vote-drafts.mjs';
@@ -71,15 +72,16 @@ export function Header({ logoUrl, categories }: { logoUrl: string | null; catego
           {loginFromVotes && <button className="votes-back" onClick={() => setView('votes')}><ArrowRight size={16} /> تصويتاتي</button>}
           <div className="votes-login-icon"><LogIn size={24} /></div>
           <h2 ref={title} tabIndex={-1} id="votes-dialog-title">الدخول عبر Kick</h2>
-          <p className="votes-dialog-note">تسجيل الدخول غير متاح حاليًا. يمكنك حفظ اختياراتك على هذا الجهاز مؤقتًا.</p>
-          <button className="button button-primary votes-dialog-action" onClick={() => setView(loginFromVotes ? 'votes' : null)}>حسنًا</button>
+          <p className="votes-dialog-note">اكتب اسم مستخدم Kick، ثم وافق على التحقق في صفحة Kick الرسمية.</p>
+          <KickConnectForm />
+          <Link href="/vote/review" className="button button-secondary votes-dialog-action" onClick={() => setView(null)}>مراجعة التصويت</Link>
         </> : view === 'guide' ? <>
           <h2 ref={title} tabIndex={-1} id="votes-dialog-title">طريقة التصويت</h2>
           <ol className="voting-guide">
             <li>افتح فئات الجوائز واختر الفئة التي تريد المشاركة فيها.</li>
             <li>اختر مرشحًا واحدًا لكل فئة عند فتح الاختيارات.</li>
             <li>يمكنك حفظ حتى ثمانية اختيارات على هذا الجهاز.</li>
-            <li>تابع اختياراتك من «تصويتاتي». إرسال الأصوات عبر Kick غير متاح حاليًا.</li>
+            <li>راجع اختياراتك من «تصويتاتي»، ثم وثّق حساب Kick وأرسل أصواتك.</li>
           </ol>
           <Link href="/vote" className="button button-primary votes-dialog-action" onClick={() => setView(null)}>استعرض الفئات</Link>
         </> : <>
@@ -98,9 +100,9 @@ export function Header({ logoUrl, categories }: { logoUrl: string | null; catego
             </Link>)}
           </div>
           <p className="votes-draft-note">تُحفظ الاختيارات على هذا الجهاز ولم تُرسل كأصوات.</p>
-          <button className="button button-primary votes-dialog-action" onClick={() => { setLoginFromVotes(true); setView('login'); }}>
-            <LogIn size={17} /> تسجيل الدخول عبر Kick
-          </button>
+          <Link href="/vote/review" className="button button-primary votes-dialog-action" onClick={() => setView(null)}>
+            <Vote size={17} /> مراجعة وإرسال التصويت
+          </Link>
         </>}
       </div>
     </dialog>
