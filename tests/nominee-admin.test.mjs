@@ -35,7 +35,7 @@ test('local panel saves, edits and removes accounts by category', async () => {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
     });
     assert.match(await (await fetch(base + '/nominees-panel')).text(), /حسابات المرشحين/);
-    assert.equal((await get()).categories.length, 8);
+    assert.equal((await get()).categories.length, 9);
     assert.equal((await post('/nominees', { username: 'sample_creator', categories: [] })).status, 400);
     const account = { username: 'sample_creator', displayName: 'Sample', categories: ['best-mod', 'best-art'] };
     assert.equal((await post('/nominees', account)).status, 200);

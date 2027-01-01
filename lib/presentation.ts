@@ -7,7 +7,7 @@ export const statusLabels: Record<VotingStatus, string> = {
   announced: 'أُعلنت النتائج'
 };
 
-const symbols = new Set(['mod','art','active-mod','discord','luck','personality','viewer','rival']);
+const symbols = new Set(['mod','art','active-mod','discord','luck','personality','viewer','rival','discord-engagement']);
 export function shieldArt(category: Category) {
   return category.shieldImage || (symbols.has(category.symbol)
     ? `/art/awards/${category.symbol}.png` : '/art/mod.svg');

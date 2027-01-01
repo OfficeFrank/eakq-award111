@@ -355,6 +355,19 @@ function makeClips(g) {
   const pin=add(board,new THREE.CylinderGeometry(.085,.085,.10,24),bright,-.62,.38,.20);
   pin.rotation.x=Math.PI/2;
 }
+function makeDiscordEngagement(g) {
+  stem(g, 1.18);
+  const badge = new THREE.Group();
+  g.add(badge); badge.position.y = 1.65; badge.rotation.y = -.13;
+  const message = polygon([[-.76,.53],[-.53,.76],[.53,.76],[.76,.53],[.76,-.30],[.53,-.53],[-.13,-.53],[-.49,-.80],[-.49,-.53],[-.76,-.30]]);
+  extrude(badge, message, side, 0,0,0,.26,.045);
+  extrude(badge, message, copper, 0,0,.12,.12,.03);
+  const face = extrude(badge, message, inset, 0,0,.20,.035,.015);
+  face.scale.set(.82,.82,1);
+  for (const [x,h] of [[-.34,.28],[0,.53],[.34,.39]]) {
+    extrude(badge, roundRect(.13,h,.055), bright, x,.10,.255,.055,.012);
+  }
+}
 function makeEye(g) {
   stem(g, 1.31);
   const s = new THREE.Shape();
@@ -376,6 +389,7 @@ function makeChampion(g) {
 const designs = {
   mod: makeMod, art: makeBrush, 'active-mod': makeHourglass, discord: makeChat,
   luck: makeBolt, personality: makeClips, viewer: makeSmile, rival: makeEye, champion: makeChampion,
+  'discord-engagement': makeDiscordEngagement,
   signature: makeSignature
 };
 

@@ -35,5 +35,13 @@ test('verified votes enforce account and IP limits per category atomically', asy
     assert.deepEqual((await readVerifiedSession(pool, first)).voted, ['first']);
     await assert.rejects(cast(first, [{ slug: 'second', nomineeId: choice('first').nomineeId }], 'network-b'), VoteError);
     await assert.rejects(cast(first, [choice('second'), choice('second')], 'network-b'), VoteError);
+    await db.exec(`INSERT INTO categories (slug,name,symbol,status)
+      SELECT 'extra-' || i,'Extra ' || i,'mod','open' FROM generate_series(1,8) AS i`);
+    await db.exec("INSERT INTO nominees (category_id,kick_id) SELECT id,'99' FROM categories WHERE slug LIKE 'extra-%'");
+    const extra = (await db.query("SELECT n.id,c.slug FROM nominees n JOIN categories c ON c.id=n.category_id WHERE c.slug LIKE 'extra-%' ORDER BY c.slug")).rows;
+    const choices = extra.map(n => ({ slug: n.slug, nomineeId: String(n.id) }));
+    await cast(first, choices.slice(0, 7), 'network-b');
+    await assert.rejects(cast(first, choices.slice(7), 'network-b'), VoteError);
+    assert.equal((await readVerifiedSession(pool, first)).voted.length, 8);
   } finally { await db.close(); }
 });

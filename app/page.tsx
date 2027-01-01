@@ -39,7 +39,7 @@ export default async function Home() {
     </section>
     <section id="categories" className="gallery-section wrap">
       <div className="section-heading">
-        <div><h2>فئات الجوائز</h2><p>استكشف الفئات الثماني وتعرّف على دروعها ومرشحيها.</p></div>
+        <div><h2>فئات الجوائز</h2><p>استكشف الفئات وتعرّف على دروعها ومرشحيها.</p></div>
         <Link href="/awards" className="text-link">جميع الجوائز <ArrowLeft size={17} /></Link>
       </div>
       {unavailable && <p className="notice">تعذر تحميل البيانات المحدثة. المعروض حاليًا هو قائمة الفئات الأساسية.</p>}

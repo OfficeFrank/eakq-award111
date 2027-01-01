@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/seed-production-category.mjs",
     "build": "next build",
     "start": "next start",
     "db:migrate": "node scripts/database.mjs migrate",

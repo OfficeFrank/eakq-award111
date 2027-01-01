@@ -6,5 +6,6 @@
   {"slug":"worst-luck","name":"اسوا حلج","symbol":"luck","description":"فئة مجتمعية طريفة للمواقف التي لا تسير كما هو متوقع."},
   {"slug":"personality","name":"أكثر شخص ياخذ كليبات","symbol":"personality","description":"للمشارك الذي يحصل على أكثر الكليبات من لحظات مجتمع eakq."},
   {"slug":"active-viewer","name":"افضل متابع متواجد","symbol":"viewer","description":"للمتابع الذي يشارك باستمرار في أوقات المجتمع."},
-  {"slug":"rival","name":"اقوى حاسد","symbol":"rival","description":"فئة مجتمعية مرحة للحماس والمنافسة بين المتابعين."}
+  {"slug":"rival","name":"اقوى حاسد","symbol":"rival","description":"فئة مجتمعية مرحة للحماس والمنافسة بين المتابعين."},
+  {"slug":"discord-engagement","name":"أفضل متفاعل بالديسكورد","symbol":"discord-engagement","description":"للمشارك الأكثر تفاعلًا ومشاركةً في محادثات مجتمع الديسكورد."}
 ]

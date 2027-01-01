@@ -37,6 +37,11 @@ export function VoteChoicePanel({ category, categories, nominees, allNominees, o
 
   function close() { if (onClose) onClose(); else router.push('/vote'); }
   function select(nominee: Nominee) {
+    const used = new Set([...Object.keys(drafts), ...(user?.voted || [])]);
+    if (!used.has(category.slug) && used.size >= MAX_VOTE_CHOICES) {
+      setMessage(`وصلت إلى ${MAX_VOTE_CHOICES} اختيارات. أزل اختيارًا محفوظًا إن لم تكن قد أرسلته.`);
+      return;
+    }
     const saved = choose(category.slug, { id: nominee.id, name: nominee.displayName });
     setMessage(saved ? 'حُفظ اختيارك على هذا الجهاز.' : `وصلت إلى ${MAX_VOTE_CHOICES} اختيارات. أزل اختيارًا سابقًا أولًا.`);
   }

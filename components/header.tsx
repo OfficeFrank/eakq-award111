@@ -80,8 +80,8 @@ export function Header({ logoUrl, categories }: { logoUrl: string | null; catego
           <h2 ref={title} tabIndex={-1} id="votes-dialog-title">طريقة التصويت</h2>
           <ol className="voting-guide">
             <li>افتح فئات الجوائز واختر الفئة التي تريد المشاركة فيها.</li>
-            <li>اختر مرشحًا واحدًا لكل فئة عند فتح الاختيارات.</li>
-            <li>يمكنك حفظ حتى ثمانية اختيارات على هذا الجهاز.</li>
+            <li>اختر مرشحًا واحدًا لكل فئة تريد التصويت فيها عند فتحها.</li>
+            <li>يمكنك التصويت في ثماني فئات كحد أقصى.</li>
             <li>سجّل الدخول عبر Kick وراجع اختياراتك ثم أرسلها من صفحة المراجعة.</li>
           </ol>
           <Link href="/vote" className="button button-primary votes-dialog-action" onClick={() => setView(null)}>استعرض الفئات</Link>
