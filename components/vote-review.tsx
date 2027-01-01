@@ -7,6 +7,7 @@ import { shieldArt } from '@/lib/presentation';
 import { useVoteDrafts } from './vote-drafts-provider';
 import { useKickSession } from './kick-session-provider';
 import { useState } from 'react';
+import { ShareVote } from './share-vote';
 
 export function VoteReview({ categories }: { categories: Category[] }) {
   const { drafts, choose } = useVoteDrafts();
@@ -35,10 +36,12 @@ export function VoteReview({ categories }: { categories: Category[] }) {
     {categories.map(category => {
       const voted = !!user?.voted.includes(category.slug);
       const choice = voted ? null : drafts[category.slug];
+        const saved = user?.choices?.find(c => c.slug === category.slug);
       return <article className="vote-review-row" key={category.slug}>
         <img src={shieldArt(category)} alt="" />
         <div className="vote-review-name"><h2>{category.name}</h2>
           <p>{voted ? <><Check size={15} /> تم التصويت</> : choice ? <><Check size={15} /> {choice.name}</> : 'لم تختر بعد'}</p>
+          {voted && saved && <ShareVote category={category.name} nominee={saved.name} />}
         </div>
         {!voted && <Link className="button button-secondary" href={`/vote/${category.slug}`}> 
           {choice ? 'تغيير' : 'اختيار'} <ArrowLeft size={15} />

@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { CalendarClock, LogOut, ShieldCheck, UsersRound, ListChecks } from 'lucide-react';
+import { CalendarClock, LogOut, ShieldCheck, UsersRound, ListChecks, ChartNoAxesCombined, FileText } from 'lucide-react';
+import { AdminLiveStats } from './admin-live-stats';
 
-type Category = { slug: string; name: string; status: string };
+type Category = { slug: string; name: string; status: string; description: string };
 type Account = { kickId: string; username: string; displayName: string; avatar: string | null; discord: string; discordId: string; categories: string[] };
 type Data = { categories: Category[]; accounts: Account[]; target: string | null };
 type Form = Omit<Account, 'kickId' | 'avatar'> & { kickId?: string; avatar: string };
@@ -30,7 +31,7 @@ export function AdminPanel() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [password, setPassword] = useState('');
-  const [tab, setTab] = useState<'nominees' | 'countdown' | 'statuses'>('nominees');
+  const [tab, setTab] = useState<'nominees' | 'countdown' | 'statuses' | 'descriptions' | 'live'>('nominees');
   const [form, setForm] = useState<Form>(emptyForm);
   const [date, setDate] = useState('');
   const [search, setSearch] = useState('');
@@ -123,7 +124,7 @@ export function AdminPanel() {
       <button onClick={logout} disabled={busy}><LogOut size={16} /> تسجيل الخروج</button>
     </header>
     <nav className="admin-tabs" aria-label="أقسام الإدارة">
-      {([['nominees','المرشحون',UsersRound],['countdown','العداد',CalendarClock],['statuses','حالة الفئات',ListChecks]] as const).map(([id,label,Icon]) =>
+      {([['nominees','المرشحون',UsersRound],['countdown','العداد',CalendarClock],['statuses','حالة الفئات',ListChecks],['descriptions','أوصاف الجوائز',FileText],['live','التصويت المباشر',ChartNoAxesCombined]] as const).map(([id,label,Icon]) =>
         <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => { setTab(id); setMessage(''); }}><Icon size={17} />{label}</button>)}
     </nav>
     {message && <p className="admin-message" role="status">{message}</p>}
@@ -163,6 +164,18 @@ export function AdminPanel() {
         </article>)}</div>
       </section>
     </div>}
+    {tab === 'descriptions' && <section className="admin-surface">
+      <h2>أوصاف بطاقات الجوائز</h2><p>عدّل وصف كل فئة ثم احفظه.</p>
+      <div className="admin-description-list">{data.categories.map(c => <form key={`${c.slug}:${c.description}`} onSubmit={async event => {
+        event.preventDefault();
+        const description = String(new FormData(event.currentTarget).get('description') || '');
+        await run({ action: 'description', slug: c.slug, description }, 'تم حفظ وصف الجائزة.');
+      }}>
+        <label>{c.name}<textarea name="description" defaultValue={c.description} maxLength={500} rows={3} /></label>
+        <button className="admin-primary" disabled={busy}>حفظ الوصف</button>
+      </form>)}</div>
+    </section>}
+    {tab === 'live' && <AdminLiveStats />}
     {tab === 'countdown' && <section className="admin-surface admin-narrow">
       <h2>عداد إعلان النتائج</h2>
       <p>اختر موعد الإعلان حسب توقيت جهازك. يظهر العداد تحت الإعلان الرئيسي.</p>

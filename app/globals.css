@@ -506,6 +506,23 @@ body:has(.nominee-dialog[open]) { overflow: hidden; }
 .admin-narrow { max-width: 560px; }
 .admin-status { display: grid !important; gap: 5px; }
 .admin-back { display: inline-block; margin-top: 20px; color: var(--muted); }
+.admin-description-list, .admin-live { display: grid; gap: 16px; }
+.admin-description-list form { padding-block: 12px; border-bottom: 1px solid #414147; }
+.admin-description-list textarea { width: 100%; resize: vertical; padding: 10px; color: #eee; background: #141417; border: 1px solid #515158; border-radius: 8px; font: inherit; }
+.admin-totals { display: flex; gap: 12px; margin-block: 14px; }
+.admin-totals strong, .admin-stat-card { padding: 12px; border: 1px solid #414147; border-radius: 10px; background: #222226; }
+.admin-totals strong { font-size: 24px; }
+.admin-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 12px; }
+.admin-stat-card h3 { font-weight: 700; margin: 0 0 8px; }
+.admin-stat-card small, .admin-totals small, .admin-log-row time { color: var(--muted); font-size: 12px; }
+.admin-stat-row, .admin-log-row { display: flex; align-items: center; gap: 10px; justify-content: space-between; padding-block: 9px; border-top: 1px solid #414147; }
+.admin-stat-row small { display: block; }
+.admin-log-row { flex-wrap: wrap; }
+.share-vote { margin-top: 8px; }
+.share-vote summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: underline; }
+.share-vote p { margin: 8px 0; }
+.share-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.share-actions a, .share-actions button { padding: 5px 9px; background: #28282d; border: 1px solid #515158; border-radius: 7px; font-size: 13px; }
 .nominee-discord { overflow-wrap: anywhere; }
 @media (max-width: 720px) {
   .admin-page { padding-block: 24px 40px; }

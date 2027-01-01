@@ -52,7 +52,7 @@ export function adminCookieOptions() { return cookieOptions(process.env.NODE_ENV
 export async function adminData() {
   const pool = getPool()!;
   const [categories, accounts, countdown] = await Promise.all([
-    pool.query('SELECT slug,name,status FROM categories WHERE active ORDER BY sort_order,id'),
+    pool.query('SELECT slug,name,status,description FROM categories WHERE active ORDER BY sort_order,id'),
     pool.query(`SELECT k.kick_id,k.username,k.display_name,k.avatar_url,
       (SELECT value FROM website_settings WHERE key='nomineeDiscord:' || k.kick_id) AS discord,
       array_agg(c.slug ORDER BY c.sort_order) FILTER (WHERE n.active AND c.active) AS categories
@@ -153,6 +153,11 @@ export async function adminAction(input: Record<string, unknown>) {
     if (typeof input.slug !== 'string' || !['not_started','open','closed','announced'].includes(String(input.status)))
       throw new AdminError('حالة الفئة غير صالحة.');
     const result = await pool.query('UPDATE categories SET status=$1 WHERE slug=$2 AND active', [input.status,input.slug]);
+    if (!result.rowCount) throw new AdminError('الفئة غير موجودة.');
+  } else if (input.action === 'description') {
+    if (typeof input.slug !== 'string' || typeof input.description !== 'string' || input.description.trim().length > 500)
+      throw new AdminError('الوصف يجب ألا يتجاوز 500 حرف.');
+    const result = await pool.query('UPDATE categories SET description=$1 WHERE slug=$2 AND active', [input.description.trim(), input.slug]);
     if (!result.rowCount) throw new AdminError('الفئة غير موجودة.');
   } else if (input.action === 'save') {
     return await saveAdminAccount(input);
