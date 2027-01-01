@@ -11,6 +11,7 @@ export default async function Home() {
   const { categories, nominees, settings, unavailable } = await getSiteData();
   const open = categories.some(c => c.status === 'open');
   const status = open ? 'التصويت مفتوح' : categories.every(c => c.status === 'not_started') ? 'التصويت لم يبدأ' : 'تابع حالة الجوائز';
+  const heading = settings.heading === 'eakq Awards' ? 'eakq Aawards' : settings.heading;
   return <>
     <AutoRefresh />
     <section className="hero-section">
@@ -19,7 +20,9 @@ export default async function Home() {
           <CardCorners />
           <div className="hero-copy">
             <span className="hero-status"><i />{status}</span>
-            <h1 dir="auto">{settings.heading}</h1>
+            <h1 dir="auto" aria-label={`${heading} 2026`}><span className="hero-title">{heading}</span>
+              <span className="hero-year" dir="ltr"><span className="hero-year-shine" aria-hidden="true">2026</span>2026</span>
+            </h1>
             <h2>{settings.subtitle}</h2>
             <p>{settings.description}</p>
             {settings.awardDate && <p className="hero-date">{settings.awardDate}</p>}

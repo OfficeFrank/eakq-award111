@@ -34,7 +34,7 @@ export function ResultsCountdown({ target, initialNow }: { target: string | null
     <div className="countdown-right">
       <div className="countdown-units" role="timer" aria-label="الوقت المتبقي لإعلان النتائج" aria-live="off">
         {units.map(([label, value]) => <div className="countdown-unit" key={label}>
-          <strong dir="ltr">{value === undefined ? '––' : String(value).padStart(2, '0')}</strong><span>{label}</span>
+          <strong key={value ?? 'empty'} className={value === undefined ? '' : 'countdown-tick'} dir="ltr">{value === undefined ? '––' : String(value).padStart(2, '0')}</strong><span>{label}</span>
         </div>)}
       </div>
       <Link href="/results" className="countdown-link" aria-label="صفحة النتائج"><ArrowLeft size={18} /></Link>

@@ -3,10 +3,10 @@ export function WaveBackground() {
     <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
       <defs>
         <linearGradient id="wave-stroke" x1="0" x2="1" y1="0" y2=".5">
-          <stop stopColor="#aeb1bb" stopOpacity=".08" />
-          <stop offset=".42" stopColor="#d4d5dd" stopOpacity=".55" />
-          <stop offset=".76" stopColor="#9296a4" stopOpacity=".32" />
-          <stop offset="1" stopColor="#aeb1bb" stopOpacity=".06" />
+          <stop stopColor="var(--silver-mid)" stopOpacity=".08" />
+          <stop offset=".42" stopColor="var(--silver-bright)" stopOpacity=".55" />
+          <stop offset=".76" stopColor="var(--silver-dark)" stopOpacity=".32" />
+          <stop offset="1" stopColor="var(--silver-mid)" stopOpacity=".06" />
         </linearGradient>
       </defs>
       <g className="wave-group wave-group-one" fill="none" stroke="url(#wave-stroke)" strokeWidth="1">
