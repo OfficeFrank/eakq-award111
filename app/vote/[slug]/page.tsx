@@ -18,6 +18,6 @@ export default async function VoteCategory({ params }: { params: Promise<{ slug:
       <Link className="text-link" href="/vote"><ArrowRight size={16} /> جميع الفئات</Link>
     </div>
     <VoteChoicePanel key={category.slug} category={category} categories={categories}
-      nominees={nominees.filter(n => n.categorySlug === slug)} />
+      nominees={nominees.filter(n => n.categorySlug === slug)} allNominees={nominees} />
   </div>;
 }

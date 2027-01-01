@@ -9,9 +9,10 @@ import { shieldArt } from '@/lib/presentation';
 import { MAX_VOTE_CHOICES } from '@/lib/vote-drafts.mjs';
 import { useVoteDrafts } from './vote-drafts-provider';
 import { useKickSession } from './kick-session-provider';
+import { VoteConfirmDialog } from './vote-confirm-dialog';
 
-export function VoteChoicePanel({ category, categories, nominees, onClose, onNavigate }: {
-  category: Category; categories: Category[]; nominees: Nominee[];
+export function VoteChoicePanel({ category, categories, nominees, allNominees, onClose, onNavigate }: {
+  category: Category; categories: Category[]; nominees: Nominee[]; allNominees: Nominee[];
   onClose?: () => void; onNavigate?: (slug: string) => void;
 }) {
   const { drafts, choose } = useVoteDrafts();
@@ -19,6 +20,7 @@ export function VoteChoicePanel({ category, categories, nominees, onClose, onNav
   const alreadyVoted = !!user?.voted.includes(category.slug);
   const [query, setQuery] = useState('');
   const [message, setMessage] = useState('');
+  const [reviewOpen, setReviewOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const selected = drafts[category.slug];
@@ -39,7 +41,7 @@ export function VoteChoicePanel({ category, categories, nominees, onClose, onNav
     setMessage(saved ? 'حُفظ اختيارك على هذا الجهاز.' : `وصلت إلى ${MAX_VOTE_CHOICES} اختيارات. أزل اختيارًا سابقًا أولًا.`);
   }
 
-  return <dialog ref={dialog} className="nominee-dialog" aria-labelledby="nominee-dialog-title"
+  return <><dialog ref={dialog} className="nominee-dialog" aria-labelledby="nominee-dialog-title"
     onCancel={event => { event.preventDefault(); close(); }}
     onClick={event => { if (event.target === event.currentTarget) close(); }}>
     <div className="nominee-dialog-layout">
@@ -99,8 +101,12 @@ export function VoteChoicePanel({ category, categories, nominees, onClose, onNav
             aria-label={c.name} aria-current={c.slug === category.slug ? 'page' : undefined}
             className={c.slug === category.slug ? 'active' : ''}>{String(i + 1).padStart(2, '0')}</Link>)}
         </nav>
-        <Link className="nominee-review" href="/vote/review">مراجعة الاختيارات <ArrowLeft size={16} /></Link>
+        <button type="button" className="nominee-review" onClick={() => setReviewOpen(true)}>مراجعة صوتي <ArrowLeft size={16} /></button>
       </footer>
     </div>
-  </dialog>;
+  </dialog>
+    {reviewOpen && <VoteConfirmDialog categories={categories} nominees={allNominees}
+      initialSlug={selected ? category.slug : categories.find(c => drafts[c.slug])?.slug || category.slug}
+      onClose={() => setReviewOpen(false)} />}
+  </>;
 }

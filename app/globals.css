@@ -436,6 +436,34 @@ body:has(.nominee-dialog[open]) { overflow: hidden; }
 .vote-review-name p { display: flex; align-items: center; gap: 4px; color: #bcbcc2; font-size: 14px; margin: 0; overflow-wrap: anywhere; }
 .vote-review-row .button { min-height: 35px; padding: 5px 10px; font-size: 13px; }
 .vote-review-row .nominee-clear { margin: 0; }
+.vote-confirm-dialog { position: fixed; inset: 0; margin: auto; padding: 0; width: min(880px, calc(100% - 32px)); max-width: none; max-height: 92dvh; color: #f3f3f5; background: #19191d; border: 1px solid #62626b; border-radius: 18px; overflow: auto; box-shadow: 0 24px 70px #000a; }
+.vote-confirm-dialog::backdrop { background: #050506cc; backdrop-filter: blur(5px); }
+.vote-confirm-layout { position: relative; display: grid; grid-template-columns: 42% 58%; direction: ltr; min-height: 400px; }
+.vote-confirm-art { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; background: url("/art/trophy-waves.svg") center / 100% 75% no-repeat, radial-gradient(ellipse at 50% 48%, #484950 0%, #25252a 42%, #151518 80%); border-right: 1px solid #505058; overflow: hidden; }
+.vote-confirm-art img { width: 88%; height: 270px; object-fit: contain; }
+.vote-confirm-art span, .vote-confirm-brand { font: 700 11px/1.4 var(--latin); letter-spacing: .15em; color: var(--silver-mid); }
+.vote-confirm-close { position: absolute; z-index: 2; top: 13px; left: 13px; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid #66666e; border-radius: 50%; background: #252529; color: #eee; }
+.vote-confirm-content { direction: rtl; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 10px; padding: clamp(20px, 4vw, 38px); min-width: 0; }
+.vote-confirm-brand { margin: 0 0 8px; padding-bottom: 12px; border-bottom: 1px solid #494950; }
+.vote-confirm-content .nominee-step { margin: 0; color: var(--silver-mid); font-size: 13px; }
+.vote-confirm-content h2 { margin: 0; font: 700 clamp(25px, 4vw, 37px)/1.4 var(--display-arabic); }
+.vote-confirm-nominee { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px; border: 1px solid #484850; border-radius: 12px; background: #242429; }
+.vote-confirm-nominee img, .vote-confirm-nominee span { width: 64px; height: 64px; object-fit: cover; border-radius: 50%; border: 1px solid #777780; }
+.vote-confirm-nominee span { display: grid; place-items: center; }
+.vote-confirm-note { color: #bdbdc4; font-size: 14px; margin: 0; }
+.vote-confirm-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.vote-confirm-actions .button { flex: 1; }
+.vote-confirm-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; border-top: 1px solid #414147; padding-top: 9px; }
+.vote-confirm-steps button { border: 0; border-radius: 6px; background: transparent; color: #bcbcc3; padding: 4px 7px; font: 500 12px var(--latin); }
+.vote-confirm-steps button[aria-current=step] { background: #3c3c43; color: #fff; }
+@media (max-width: 640px) {
+  .vote-confirm-layout { grid-template-columns: 1fr; min-height: 0; }
+  .vote-confirm-art { border-right: 0; border-bottom: 1px solid #505058; gap: 3px; padding: 8px; }
+  .vote-confirm-art img { height: 130px; width: 65%; }
+  .vote-confirm-art span { font-size: 9px; }
+  .vote-confirm-content { padding: 16px; gap: 8px; }
+  .vote-confirm-nominee img, .vote-confirm-nominee span { width: 44px; height: 44px; }
+}
 @media (max-width: 600px) {
   .nominee-dialog { width: calc(100% - 16px); max-height: 94dvh; border-radius: 13px; }
   .nominee-dialog-layout { max-height: 94dvh; }

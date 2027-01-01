@@ -41,6 +41,7 @@ export function AwardGrid({ categories, nominees }: { categories: Category[]; no
   </div>
     {category && <VoteChoicePanel category={category} categories={categories}
       nominees={nominees.filter(n => n.categorySlug === category.slug)}
+      allNominees={nominees}
       onClose={close} onNavigate={setSelected} />}
   </>;
 }
