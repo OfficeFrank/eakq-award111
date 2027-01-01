@@ -1,5 +1,5 @@
-import { Pool } from 'pg';
 import { cache } from 'react';
+import { getPool } from './db';
 import catalog from './catalog-data.json';
 import type { Category, Nominee, SiteData, SiteSettings, VotingStatus } from './types';
 import { readLocalCountdown } from './countdown-store.mjs';
@@ -29,14 +29,8 @@ function initialData(unavailable = false): SiteData {
   };
 }
 
-const globalForPool = globalThis as unknown as { eakqPool?: Pool };
-function database() {
-  if (!process.env.DATABASE_URL) return null;
-  return globalForPool.eakqPool ??= new Pool({ connectionString: process.env.DATABASE_URL });
-}
-
 export const getSiteData = cache(async (): Promise<SiteData> => {
-  const pool = database();
+  const pool = getPool();
   if (!pool) {
     const data = initialData();
     const [target, roster] = await Promise.all([readLocalCountdown(), readLocalRoster()]);

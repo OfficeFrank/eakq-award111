@@ -1,3 +1,4 @@
 import { NextResponse } from 'next/server';
-import { clearKickSession } from '@/lib/auth';
-export async function POST() { await clearKickSession(); return NextResponse.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } }); }
+export function POST(request: Request) {
+  return NextResponse.redirect(new URL('/auth/logout', request.url), 307);
+}

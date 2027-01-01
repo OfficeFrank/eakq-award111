@@ -3,25 +3,26 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, LogIn, X, Vote, ArrowRight, Menu, House, Trophy, Info } from 'lucide-react';
+import { ArrowLeft, LogIn, X, Vote, Menu, House, Trophy, Info } from 'lucide-react';
 import { Brand } from './brand';
-import { KickConnectForm } from './kick-connect-form';
 import { useVoteDrafts } from './vote-drafts-provider';
 import { shieldArt } from '@/lib/presentation';
 import { MAX_VOTE_CHOICES } from '@/lib/vote-drafts.mjs';
 import type { Category } from '@/lib/types';
+import { KickLoginForm } from './kick-login-form';
+import { useKickSession } from './kick-session-provider';
 
 export function Header({ logoUrl, categories }: { logoUrl: string | null; categories: Category[] }) {
   const { drafts } = useVoteDrafts();
+  const { user } = useKickSession();
   const [view, setView] = useState<'votes' | 'login' | 'guide' | null>(null);
   const [menu, setMenu] = useState(false);
-  const [loginFromVotes, setLoginFromVotes] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuToggle = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  const count = categories.filter(c => drafts[c.slug]).length;
+  const count = categories.filter(c => drafts[c.slug] || user?.voted.includes(c.slug)).length;
   useEffect(() => {
     if (view && !dialog.current?.open) dialog.current?.showModal();
     if (!view && dialog.current?.open) dialog.current.close();
@@ -42,7 +43,6 @@ export function Header({ logoUrl, categories }: { logoUrl: string | null; catego
   }, [menu]);
   const open = (next: 'votes' | 'login' | 'guide') => {
     setMenu(false);
-    setLoginFromVotes(false);
     setView(next);
   };
   return <>
@@ -50,7 +50,7 @@ export function Header({ logoUrl, categories }: { logoUrl: string | null; catego
       <div className="header-inner wrap">
         <Link href="/" className="brand-link" aria-label="eakq Awards — الرئيسية"><Brand logoUrl={logoUrl} /></Link>
         <div className="header-controls" ref={menuRef}>
-          <button className="header-login" onClick={() => open('login')}><LogIn size={17} /> تسجيل الدخول</button>
+          <button className="header-login" onClick={() => open('login')}><LogIn size={17} /> {user ? user.username : 'تسجيل الدخول'}</button>
           <button ref={menuToggle} className="header-menu-toggle" aria-label={menu ? 'إغلاق القائمة' : 'فتح القائمة'}
             aria-expanded={menu} aria-controls="quick-links" onClick={() => setMenu(!menu)}>
             {menu ? <X size={19} /> : <Menu size={19} />}
@@ -69,19 +69,20 @@ export function Header({ logoUrl, categories }: { logoUrl: string | null; catego
       <div className="votes-dialog-content">
         <button className="votes-close" onClick={() => setView(null)} aria-label="إغلاق"><X size={19} /></button>
         {view === 'login' ? <>
-          {loginFromVotes && <button className="votes-back" onClick={() => setView('votes')}><ArrowRight size={16} /> تصويتاتي</button>}
           <div className="votes-login-icon"><LogIn size={24} /></div>
-          <h2 ref={title} tabIndex={-1} id="votes-dialog-title">الدخول عبر Kick</h2>
-          <p className="votes-dialog-note">اكتب اسم مستخدم Kick، ثم وافق على التحقق في صفحة Kick الرسمية.</p>
-          <KickConnectForm />
-          <Link href="/vote/review" className="button button-secondary votes-dialog-action" onClick={() => setView(null)}>مراجعة التصويت</Link>
+          <h2 ref={title} tabIndex={-1} id="votes-dialog-title">{user ? 'حساب Kick' : 'الدخول عبر Kick'}</h2>
+          {user ? <>
+            <p className="votes-dialog-note" dir="ltr">@{user.username}</p>
+            <Link href="/vote/review" className="button button-primary votes-dialog-action" onClick={() => setView(null)}>مراجعة التصويت</Link>
+            <form action="/auth/logout" method="post"><button className="button button-secondary votes-dialog-action" type="submit">تسجيل الخروج</button></form>
+          </> : <KickLoginForm />}
         </> : view === 'guide' ? <>
           <h2 ref={title} tabIndex={-1} id="votes-dialog-title">طريقة التصويت</h2>
           <ol className="voting-guide">
             <li>افتح فئات الجوائز واختر الفئة التي تريد المشاركة فيها.</li>
             <li>اختر مرشحًا واحدًا لكل فئة عند فتح الاختيارات.</li>
             <li>يمكنك حفظ حتى ثمانية اختيارات على هذا الجهاز.</li>
-            <li>راجع اختياراتك من «تصويتاتي»، ثم وثّق حساب Kick وأرسل أصواتك.</li>
+            <li>سجّل الدخول عبر Kick وراجع اختياراتك ثم أرسلها من صفحة المراجعة.</li>
           </ol>
           <Link href="/vote" className="button button-primary votes-dialog-action" onClick={() => setView(null)}>استعرض الفئات</Link>
         </> : <>
@@ -95,14 +96,12 @@ export function Header({ logoUrl, categories }: { logoUrl: string | null; catego
             {categories.map(category => <Link key={category.slug} href={`/vote/${category.slug}`}
               className="votes-category" onClick={() => setView(null)}>
               <img src={shieldArt(category)} alt="" />
-              <span><strong>{category.name}</strong><small>{drafts[category.slug] ? 'اختيار محفوظ' : 'لم تختر بعد'}</small></span>
+              <span><strong>{category.name}</strong><small>{user?.voted.includes(category.slug) ? 'تم التصويت' : drafts[category.slug] ? 'اختيار محفوظ' : 'لم تختر بعد'}</small></span>
               <ArrowLeft size={16} className="votes-category-arrow" />
             </Link>)}
           </div>
-          <p className="votes-draft-note">تُحفظ الاختيارات على هذا الجهاز ولم تُرسل كأصوات.</p>
-          <Link href="/vote/review" className="button button-primary votes-dialog-action" onClick={() => setView(null)}>
-            <Vote size={17} /> مراجعة وإرسال التصويت
-          </Link>
+          <p className="votes-draft-note">تُحفظ الاختيارات مؤقتًا حتى إرسالها.</p>
+          <Link href="/vote/review" className="button button-primary votes-dialog-action" onClick={() => setView(null)}>مراجعة التصويت</Link>
         </>}
       </div>
     </dialog>

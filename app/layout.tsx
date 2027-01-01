@@ -9,6 +9,7 @@ import './globals.css';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { VoteDraftsProvider } from '@/components/vote-drafts-provider';
+import { KickSessionProvider } from '@/components/kick-session-provider';
 import { WaveBackground } from '@/components/wave-background';
 import { getSiteData } from '@/lib/data';
 
@@ -23,11 +24,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const { settings, categories } = await getSiteData();
   return <html lang="ar" dir="rtl"><body>
     <WaveBackground />
-    <VoteDraftsProvider categorySlugs={categories.map(c => c.slug)}>
+    <KickSessionProvider><VoteDraftsProvider categorySlugs={categories.map(c => c.slug)}>
     <a className="skip-link" href="#main-content">انتقل إلى المحتوى</a>
     <Header logoUrl={settings.logoUrl} categories={categories} />
     <main id="main-content">{children}</main>
     <Footer settings={settings} />
-    </VoteDraftsProvider>
+    </VoteDraftsProvider></KickSessionProvider>
   </body></html>;
 }

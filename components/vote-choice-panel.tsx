@@ -8,11 +8,14 @@ import type { Category, Nominee } from '@/lib/types';
 import { shieldArt } from '@/lib/presentation';
 import { MAX_VOTE_CHOICES } from '@/lib/vote-drafts.mjs';
 import { useVoteDrafts } from './vote-drafts-provider';
+import { useKickSession } from './kick-session-provider';
 
 export function VoteChoicePanel({ category, categories, nominees }: {
   category: Category; categories: Category[]; nominees: Nominee[];
 }) {
   const { drafts, choose } = useVoteDrafts();
+  const { user } = useKickSession();
+  const alreadyVoted = !!user?.voted.includes(category.slug);
   const [query, setQuery] = useState('');
   const [message, setMessage] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
@@ -58,6 +61,7 @@ export function VoteChoicePanel({ category, categories, nominees }: {
           </label>
           <span>{term ? visible.length + ' من ' : ''}{nominees.length} مرشح</span>
         </div>
+        {alreadyVoted && <p className="notice">سبق أن أرسلت صوتك لهذه الفئة.</p>}
         {category.status !== 'open' && <p className="notice">الاختيار متاح عند فتح التصويت لهذه الفئة.</p>}
         {message && <p className="nominee-feedback" role="status">{message}</p>}
         {!visible.length ? <div className="nominee-dialog-empty">
@@ -68,7 +72,7 @@ export function VoteChoicePanel({ category, categories, nominees }: {
           {visible.map(n => {
             const isSelected = selected?.id === n.id;
             return <button key={n.id} className={`nominee-pick ${isSelected ? 'is-selected' : ''}`}
-              disabled={category.status !== 'open'} aria-pressed={isSelected} onClick={() => select(n)}>
+              disabled={category.status !== 'open' || alreadyVoted} aria-pressed={isSelected} onClick={() => select(n)}>
               <span className="nominee-number" aria-hidden="true">{String(nominees.indexOf(n) + 1).padStart(2, '0')}</span>
               <span className="nominee-radio" aria-hidden="true">{isSelected && <Check size={12} />}</span>
               {n.avatar ? <img className="nominee-pick-avatar" src={n.avatar} alt="" /> :

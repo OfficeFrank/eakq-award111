@@ -393,3 +393,16 @@ body:has(.nominee-dialog[open]) { overflow: hidden; }
   .nominee-review { font-size: 12px; }
   .vote-review-row { flex-wrap: wrap; gap: 7px; }
 }
+
+.kick-login-form { display: grid; gap: 10px; text-align: start; margin-top: 14px; }
+.kick-login-form p { color: var(--muted); font-size: 14px; margin: 0; }
+.kick-login-form label { font-size: 14px; font-weight: 600; }
+.kick-login-form input:not([type="hidden"]) {
+  width: 100%; border: 1px solid #505057; border-radius: 9px; background: #222225;
+  color: #fff; font: inherit; padding: 10px 12px;
+}
+.kick-login-form input:focus-visible { outline: 2px solid #ddd; outline-offset: 2px; }
+.kick-login-page { width: min(440px, 100%); padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.kick-login-page .text-link { margin-top: 14px; }
+.vote-submit { display: grid; gap: 10px; margin-bottom: 14px; }
+.vote-submit .button { width: fit-content; }

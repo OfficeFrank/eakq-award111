@@ -36,7 +36,7 @@ export function NomineeCard({ nominee }: { nominee: Nominee }) {
     </div>
     <div className="nominee-actions">
       <a className="button button-secondary" href={nominee.profileUrl} target="_blank" rel="noreferrer">عرض الحساب على Kick <ArrowLeft size={15} /></a>
-      <button className="button button-disabled" disabled>التصويت غير متاح حاليًا</button>
+      <Link className="button button-secondary" href={`/vote/${nominee.categorySlug}`}>فتح فئة التصويت <ArrowLeft size={15} /></Link>
     </div>
   </article>;
 }
