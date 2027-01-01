@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { CalendarClock, LogOut, ShieldCheck, UsersRound, ListChecks } from 'lucide-react';
 
@@ -34,6 +34,10 @@ export function AdminPanel() {
   const [form, setForm] = useState<Form>(emptyForm);
   const [date, setDate] = useState('');
   const [search, setSearch] = useState('');
+  const [looking, setLooking] = useState(false);
+  const [lookupNote, setLookupNote] = useState('');
+  const lookupVersion = useRef(0);
+  const autoAvatar = useRef('');
   async function refresh(syncDate = false) {
     const result = await api();
     if (!result.authenticated) { setData(null); return; }
@@ -45,7 +49,12 @@ export function AdminPanel() {
   }, []);
   async function run(action: object, success: string, syncDate = false) {
     setBusy(true); setMessage('');
-    try { await api(action); await refresh(syncDate); setMessage(success); return true; }
+    try {
+      const result = await api(action);
+      await refresh(syncDate);
+      setMessage(result.manual ? 'تمت إضافة المرشح يدويًا. لم نجد حساب Kick مطابقًا لجلب صورته.' : success);
+      return true;
+    }
     catch (e) { setMessage(e instanceof Error ? e.message : 'تعذر تنفيذ الطلب.'); return false; }
     finally { setBusy(false); }
   }
@@ -63,7 +72,30 @@ export function AdminPanel() {
   }
   async function saveAccount(event: FormEvent) {
     event.preventDefault();
-    if (await run({ action: 'save', ...form }, 'تم حفظ المرشح.')) setForm(emptyForm());
+    if (await run({ action: 'save', ...form }, 'تم حفظ المرشح.')) {
+      setForm(emptyForm()); setLookupNote(''); autoAvatar.current = '';
+    }
+  }
+  async function findKick() {
+    const username = form.username.trim().replace(/^@/, '');
+    if (form.kickId || !/^[a-zA-Z0-9_]{1,25}$/.test(username)) return;
+    const version = ++lookupVersion.current;
+    setLooking(true); setLookupNote('جارٍ جلب صورة Kick…');
+    try {
+      const { profile } = await api({ action: 'lookup', username });
+      if (version !== lookupVersion.current) return;
+      if (!profile) { setLookupNote('لم تظهر قناة بهذا الاسم. يمكنك الحفظ يدويًا وإضافة صورة برابط.'); return; }
+      autoAvatar.current = profile.avatar || '';
+      setForm(f => ({ ...f, avatar: f.avatar || profile.avatar || '', displayName: f.displayName || profile.displayName || '' }));
+      setLookupNote(profile.avatar ? 'تم جلب صورة الحساب من Kick.' : 'وجدنا الحساب، ولم تتوفر صورته.');
+    } catch (e) {
+      if (version === lookupVersion.current) setLookupNote(e instanceof Error ? e.message : 'تعذر جلب صورة Kick.');
+    } finally { if (version === lookupVersion.current) setLooking(false); }
+  }
+  function changeUsername(value: string) {
+    lookupVersion.current++; setLooking(false); setLookupNote('');
+    setForm(f => ({ ...f, username: value, avatar: f.avatar === autoAvatar.current ? '' : f.avatar }));
+    autoAvatar.current = '';
   }
   async function saveDate(event: FormEvent) {
     event.preventDefault();
@@ -99,15 +131,18 @@ export function AdminPanel() {
       <section className="admin-surface">
         <h2>{form.kickId ? 'تعديل المرشح' : 'إضافة مرشح'}</h2>
         <form onSubmit={saveAccount}>
-          <label>اسم مستخدم Kick<input dir="ltr" required value={form.username} readOnly={!!form.kickId} onChange={e => update('username',e.target.value)} placeholder="username" /></label>
+          <label>اسم مستخدم Kick<input dir="ltr" required value={form.username} readOnly={!!form.kickId} onChange={e => changeUsername(e.target.value)} onBlur={findKick} placeholder="username" /></label>
+          {!form.kickId && <button type="button" disabled={looking || busy || !form.username.trim()} onClick={findKick}>جلب بيانات Kick</button>}
+          {lookupNote && <small role="status">{lookupNote}</small>}
           <label>الاسم المعروض<input value={form.displayName} onChange={e => update('displayName',e.target.value)} placeholder="اختياري" maxLength={100} /></label>
           <label>رابط الصورة<input type="url" dir="ltr" value={form.avatar} onChange={e => update('avatar',e.target.value)} placeholder="https://" /></label>
+          {form.avatar.startsWith('https://') && <img className="admin-avatar-preview" src={form.avatar} alt="معاينة صورة المرشح" />}
           <label>اسم Discord<input dir="ltr" value={form.discord} onChange={e => update('discord',e.target.value)} placeholder="اختياري" /></label>
           <label>معرّف Discord<input dir="ltr" inputMode="numeric" value={form.discordId} onChange={e => update('discordId',e.target.value)} placeholder="اختياري، لفتح الحساب" /></label>
           <fieldset><legend>فئات الترشيح</legend><div className="admin-checks">
             {data.categories.map(c => <label key={c.slug}><input type="checkbox" checked={form.categories.includes(c.slug)} onChange={e => setForm(f => ({ ...f, categories: e.target.checked ? [...f.categories,c.slug] : f.categories.filter(s => s !== c.slug) }))} />{c.name}</label>)}
           </div></fieldset>
-          <div className="admin-actions"><button className="admin-primary" disabled={busy}>حفظ المرشح</button>
+          <div className="admin-actions"><button className="admin-primary" disabled={busy || looking}>حفظ المرشح</button>
             {form.kickId && <button type="button" onClick={() => setForm(emptyForm())}>إلغاء التعديل</button>}</div>
         </form>
       </section>

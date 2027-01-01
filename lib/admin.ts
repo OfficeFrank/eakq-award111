@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { getPool } from './db';
 import { signValue, verifyValue, cookieOptions, votingIp, sameOrigin } from './kick-auth';
@@ -65,7 +65,8 @@ export async function adminData() {
     discord: r.discord?.username || '', discordId: r.discord?.id || '', categories: r.categories
   })), target: countdown.rows[0]?.value || null };
 }
-async function lookupKick(username: string) {
+export async function lookupKick(username: string) {
+  if (!/^[a-zA-Z0-9_]{1,25}$/.test(username)) throw new AdminError('أدخل اسم مستخدم Kick صالحًا.');
   const { KICK_CLIENT_ID, KICK_CLIENT_SECRET } = process.env;
   if (!KICK_CLIENT_ID || !KICK_CLIENT_SECRET) throw new AdminError('ربط Kick غير مهيأ.', 503);
   const tokenResponse = await fetch('https://id.kick.com/oauth/token', {
@@ -74,21 +75,27 @@ async function lookupKick(username: string) {
   });
   if (!tokenResponse.ok) throw new AdminError('تعذر الاتصال بـ Kick.', 502);
   const token = await tokenResponse.json();
-  const response = await fetch('https://api.kick.com/public/v1/channels?slug=' + encodeURIComponent(username), {
+  const response = await fetch('https://api.kick.com/public/v1/channels?slug=' + encodeURIComponent(username.toLowerCase()), {
     headers: { Authorization: 'Bearer ' + token.access_token }, cache: 'no-store', signal: AbortSignal.timeout(15000)
   });
   if (!response.ok) throw new AdminError('تعذر البحث في Kick. تحقق من اسم الحساب وصلاحية قراءة القناة.', 502);
   const body = await response.json();
   const channel = Array.isArray(body.data) && body.data.find((c: { slug?: string }) => c.slug?.toLowerCase() === username.toLowerCase());
-  if (!channel || !/^[0-9]{1,19}$/.test(String(channel.broadcaster_user_id)))
-    throw new AdminError('لم نجد قناة Kick بهذا الاسم.');
-  return String(channel.broadcaster_user_id);
+  if (!channel || !/^[0-9]{1,19}$/.test(String(channel.broadcaster_user_id))) return null;
+  const id = String(channel.broadcaster_user_id);
+  const userResponse = await fetch('https://api.kick.com/public/v1/users?id=' + encodeURIComponent(id), {
+    headers: { Authorization: 'Bearer ' + token.access_token }, cache: 'no-store', signal: AbortSignal.timeout(15000)
+  });
+  const users = userResponse.ok ? await userResponse.json() : null;
+  const user = Array.isArray(users?.data) ? users.data.find((u: { user_id?: number }) => String(u.user_id) === id) : null;
+  return { id, username: String(channel.slug), displayName: typeof user?.name === 'string' ? user.name : String(channel.slug),
+    avatar: typeof user?.profile_picture === 'string' && user.profile_picture.startsWith('https://') ? user.profile_picture : null };
 }
 export async function saveAdminAccount(input: Record<string, unknown>) {
   const pool = getPool()!;
   const username = String(input.username || '').trim().replace(/^@/, '');
   const displayName = String(input.displayName || '').trim().slice(0, 100) || username;
-  const avatar = String(input.avatar || '').trim();
+  let avatar = String(input.avatar || '').trim();
   const discord = String(input.discord || '').trim().replace(/^@/, '');
   const discordId = String(input.discordId || '').trim();
   if (!/^[a-zA-Z0-9_]{1,25}$/.test(username)) throw new AdminError('أدخل اسم مستخدم Kick صالحًا.');
@@ -100,9 +107,20 @@ export async function saveAdminAccount(input: Record<string, unknown>) {
   const slugs = [...new Set(input.categories as string[])];
   const allowed = await pool.query('SELECT slug FROM categories WHERE active AND slug=ANY($1::text[])', [slugs]);
   if (allowed.rows.length !== slugs.length) throw new AdminError('إحدى الفئات غير صالحة.');
-  const existing = await pool.query('SELECT kick_id FROM kick_accounts WHERE lower(username)=lower($1) LIMIT 1', [username]);
-  const kickId = existing.rows[0]?.kick_id || await lookupKick(username);
+  const existing = await pool.query(`SELECT kick_id,avatar_url FROM kick_accounts WHERE lower(username)=lower($1)
+    AND ($2::text IS NULL OR kick_id=$2)
+    ORDER BY CASE WHEN kick_id ~ '^[0-9]+$' THEN 0 ELSE 1 END LIMIT 1`, [username, input.kickId || null]);
+  let kickId: string = existing.rows[0]?.kick_id || '';
   if (input.kickId && input.kickId !== kickId) throw new AdminError('لتغيير اسم Kick أضف الحساب من جديد.');
+  if (!avatar) avatar = existing.rows[0]?.avatar_url || '';
+  if (!kickId) {
+    const profile = await lookupKick(username);
+    kickId = profile?.id || 'manual:' + randomUUID();
+    if (!avatar && profile?.avatar) avatar = profile.avatar;
+  } else if (!avatar && !kickId.startsWith('manual:')) {
+    const profile = await lookupKick(username);
+    if (profile?.id === kickId && profile.avatar) avatar = profile.avatar;
+  }
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -121,10 +139,13 @@ export async function saveAdminAccount(input: Record<string, unknown>) {
     await client.query('COMMIT');
   } catch (error) { await client.query('ROLLBACK'); throw error; }
   finally { client.release(); }
+  return { manual: kickId.startsWith('manual:'), avatar };
 }
 export async function adminAction(input: Record<string, unknown>) {
   const pool = getPool()!;
-  if (input.action === 'countdown') {
+  if (input.action === 'lookup') {
+    return { profile: await lookupKick(String(input.username || '').trim().replace(/^@/, '')) };
+  } else if (input.action === 'countdown') {
     const target = normalizeCountdown(input.target);
     await pool.query(`INSERT INTO website_settings (key,value) VALUES ('resultsAnnouncementAt',$1::jsonb)
       ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value`, [JSON.stringify(target)]);
@@ -134,9 +155,9 @@ export async function adminAction(input: Record<string, unknown>) {
     const result = await pool.query('UPDATE categories SET status=$1 WHERE slug=$2 AND active', [input.status,input.slug]);
     if (!result.rowCount) throw new AdminError('الفئة غير موجودة.');
   } else if (input.action === 'save') {
-    await saveAdminAccount(input);
+    return await saveAdminAccount(input);
   } else if (input.action === 'remove') {
-    if (typeof input.kickId !== 'string' || !/^[0-9]{1,19}$/.test(input.kickId)) throw new AdminError('الحساب غير صالح.');
+    if (typeof input.kickId !== 'string' || !/^(?:[0-9]{1,19}|manual:[0-9a-f-]{36})$/.test(input.kickId)) throw new AdminError('الحساب غير صالح.');
     await pool.query('UPDATE nominees SET active=false WHERE kick_id=$1', [input.kickId]);
   } else throw new AdminError('الطلب غير صالح.');
 }

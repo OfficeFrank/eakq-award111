@@ -38,7 +38,7 @@ export async function POST(request: Request) {
       return response;
     }
     await requireAdmin();
-    await adminAction(input);
-    return json({ ok: true });
+    const result = await adminAction(input);
+    return json({ ok: true, ...result });
   } catch (error) { return failure(error); }
 }

@@ -416,6 +416,7 @@ body:has(.nominee-dialog[open]) { overflow: hidden; }
 .admin-surface { background: #1b1b1f; border: 1px solid #414147; border-radius: 16px; padding: 22px; }
 .admin-login { max-width: 420px; margin-inline: auto; }
 .admin-login > svg { color: #c8c8d0; margin-bottom: 8px; }
+.admin-avatar-preview { width: 58px; height: 58px; border: 1px solid #777780; border-radius: 50%; object-fit: cover; }
 .admin-surface h2 { font-size: 21px; margin: 0 0 12px; }
 .admin-surface form, .admin-surface > label { display: grid; gap: 12px; }
 .admin-surface label { display: grid; gap: 5px; font-size: 14px; font-weight: 600; }

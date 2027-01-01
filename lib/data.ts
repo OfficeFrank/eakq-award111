@@ -79,6 +79,7 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
         profileUrl: r.profile_url, description: r.description,
         discord: typeof r.discord?.username === 'string' ? r.discord.username : null,
         discordId: typeof r.discord?.id === 'string' ? r.discord.id : null,
+        kickVerified: !String(r.kick_id).startsWith('manual:'),
         votes: effective.publicStatistics && (r.status === 'open' || r.status === 'closed' || r.status === 'announced')
           ? Number(r.vote_count) : null
       } satisfies Nominee)),

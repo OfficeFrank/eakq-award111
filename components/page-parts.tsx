@@ -36,7 +36,7 @@ export function NomineeCard({ nominee }: { nominee: Nominee }) {
       {nominee.votes !== null && <span className="meta-pill">{nominee.votes.toLocaleString('ar')} صوت</span>}
     </div>
     <div className="nominee-actions">
-      <a className="button button-secondary" href={nominee.profileUrl} target="_blank" rel="noreferrer">عرض الحساب على Kick <ArrowLeft size={15} /></a>
+      {nominee.kickVerified !== false && <a className="button button-secondary" href={nominee.profileUrl} target="_blank" rel="noreferrer">عرض الحساب على Kick <ArrowLeft size={15} /></a>}
       {nominee.discordId && <a className="button button-secondary" href={`https://discord.com/users/${nominee.discordId}`} target="_blank" rel="noreferrer">حساب Discord <ArrowLeft size={15} /></a>}
       <Link className="button button-secondary" href={`/vote/${nominee.categorySlug}`}>فتح فئة التصويت <ArrowLeft size={15} /></Link>
     </div>

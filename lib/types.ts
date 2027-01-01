@@ -21,6 +21,7 @@ export type Nominee = {
   profileUrl: string;
   discord?: string | null;
   discordId?: string | null;
+  kickVerified?: boolean;
   description: string;
   votes: number | null;
 };
