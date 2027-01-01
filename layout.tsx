@@ -1,0 +1,33 @@
+import type { Metadata } from 'next';
+import '@fontsource/ibm-plex-sans-arabic/400.css';
+import '@fontsource/ibm-plex-sans-arabic/500.css';
+import '@fontsource/ibm-plex-sans-arabic/600.css';
+import '@fontsource/ibm-plex-sans-arabic/700.css';
+import '@fontsource/space-grotesk/500.css';
+import '@fontsource/space-grotesk/700.css';
+import './globals.css';
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import { VoteDraftsProvider } from '@/components/vote-drafts-provider';
+import { WaveBackground } from '@/components/wave-background';
+import { getSiteData } from '@/lib/data';
+
+export const metadata: Metadata = {
+  title: { default: 'eakq Awards | جوائز مجتمع eakq', template: '%s | eakq Awards' },
+  description: 'جوائز مجتمع eakq. استكشف فئات الجوائز والمرشحين والنتائج.',
+  icons: { icon: '/brand/eakq-icon.png' }
+};
+export const dynamic = 'force-dynamic';
+
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const { settings, categories } = await getSiteData();
+  return <html lang="ar" dir="rtl"><body>
+    <WaveBackground />
+    <VoteDraftsProvider categorySlugs={categories.map(c => c.slug)}>
+    <a className="skip-link" href="#main-content">انتقل إلى المحتوى</a>
+    <Header logoUrl={settings.logoUrl} categories={categories} />
+    <main id="main-content">{children}</main>
+    <Footer settings={settings} />
+    </VoteDraftsProvider>
+  </body></html>;
+}

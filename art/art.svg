@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" fill="none">
+  <defs>
+  <linearGradient id="chrome" x1="0" y1="0" x2="0.86" y2="1" gradientUnits="objectBoundingBox">
+    <stop stop-color="#525252"/><stop offset=".075" stop-color="#fff"/>
+    <stop offset=".15" stop-color="#c8c8c8"/><stop offset=".23" stop-color="#454545"/>
+    <stop offset=".32" stop-color="#161616"/><stop offset=".41" stop-color="#f9f9f9"/>
+    <stop offset=".49" stop-color="#a1a1a1"/><stop offset=".56" stop-color="#373737"/>
+    <stop offset=".63" stop-color="#eee"/><stop offset=".71" stop-color="#fff"/>
+    <stop offset=".81" stop-color="#676767"/><stop offset=".91" stop-color="#202020"/>
+    <stop offset="1" stop-color="#bdbdbd"/>
+  </linearGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2="1" y2=".35">
+    <stop stop-color="#151515"/><stop offset=".16" stop-color="#808080"/>
+    <stop offset=".25" stop-color="#fff"/><stop offset=".31" stop-color="#555"/>
+    <stop offset=".64" stop-color="#161616"/><stop offset=".83" stop-color="#aaa"/>
+    <stop offset="1" stop-color="#333"/>
+  </linearGradient>
+  <linearGradient id="face" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#343434"/><stop offset=".24" stop-color="#181818"/>
+    <stop offset=".47" stop-color="#080808"/><stop offset=".7" stop-color="#191919"/>
+    <stop offset="1" stop-color="#030303"/>
+  </linearGradient>
+  <linearGradient id="base" x1="0" y1="0" x2="1" y2="0">
+    <stop stop-color="#101010"/><stop offset=".12" stop-color="#555"/>
+    <stop offset=".23" stop-color="#d3d3d3"/><stop offset=".29" stop-color="#555"/>
+    <stop offset=".45" stop-color="#151515"/><stop offset=".62" stop-color="#343434"/>
+    <stop offset=".78" stop-color="#8a8a8a"/><stop offset=".85" stop-color="#303030"/>
+    <stop offset="1" stop-color="#101010"/>
+  </linearGradient>
+  <linearGradient id="line" x1="0" y1="0" x2="1" y2=".3">
+    <stop stop-color="#323232"/><stop offset=".27" stop-color="#fff"/>
+    <stop offset=".62" stop-color="#a3a3a3"/><stop offset="1" stop-color="#333"/>
+  </linearGradient>
+
+    <radialGradient id="halo"><stop stop-color="#888" stop-opacity=".28"/><stop offset="1" stop-color="#333" stop-opacity="0"/></radialGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <ellipse cx="150" cy="143" rx="139" ry="135" fill="url(#halo)"/>
+  <ellipse cx="150" cy="277" rx="81" ry="9" fill="#000" opacity=".8" filter="url(#blur)"/>
+  <path d="M87 259 Q150 246 213 259 V270 Q150 288 87 270 Z" fill="url(#base)" stroke="#505050"/>
+  <ellipse cx="150" cy="259" rx="63" ry="10" fill="url(#edge)" stroke="url(#line)"/>
+  <ellipse cx="150" cy="258" rx="49" ry="6" fill="#141414" stroke="#777"/>
+  <polygon points="157.0,26.0 232.0,48.0 253.0,80.0 232.0,178.0 201.0,220.0 157.0,252.0 113.0,220.0 82.0,178.0 61.0,80.0 82.0,48.0" fill="url(#edge)" stroke="#4b4b4b" stroke-width="2"/>
+  <polygon points="150.0,19.0 225.0,41.0 246.0,73.0 225.0,171.0 194.0,213.0 150.0,245.0 106.0,213.0 75.0,171.0 54.0,73.0 75.0,41.0" fill="url(#chrome)" stroke="#c5c5c5" stroke-width="1.2"/>
+  <polygon points="150.0,25.5 220.5,46.2 240.2,76.3 220.5,168.4 191.4,207.9 150.0,238.0 108.6,207.9 79.5,168.4 59.8,76.3 79.5,46.2" fill="url(#edge)" stroke="#222" stroke-width="1.5"/>
+  <polygon points="150.0,33.2 215.3,52.3 233.5,80.2 215.3,165.4 188.3,201.9 150.0,229.8 111.7,201.9 84.8,165.4 66.5,80.2 84.8,52.3" fill="url(#chrome)"/>
+  <polygon points="150.0,38.6 211.5,56.7 228.7,82.9 211.5,163.3 186.1,197.7 150.0,223.9 113.9,197.7 88.5,163.3 71.3,82.9 88.5,56.7" fill="url(#face)" stroke="#0b0b0b" stroke-width="1.5"/>
+  <path d="M150 42 L150 213 L80 155 L78 67 Z" fill="#fff" opacity=".035"/>
+  <polygon points="150.0,47.3 205.5,63.6 221.0,87.3 205.5,159.8 182.6,190.9 150.0,214.6 117.4,190.9 94.5,159.8 79.0,87.3 94.5,63.6" fill="none" stroke="#a3a3a3" stroke-opacity=".34" stroke-width=".8"/>
+  <g transform="translate(119 81) scale(.97)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 8 C17 8 7 20 8 34 C9 48 21 55 34 54 C40 53 42 49 39 45 C36 41 40 37 46 38 C54 39 58 32 54 23 C51 14 42 8 32 8 Z M20 24 a3 3 0 1 0 0 .1 M29 17 a3 3 0 1 0 0 .1 M41 19 a3 3 0 1 0 0 .1 M17 35 a3 3 0 1 0 0 .1 M39 44 L57 26 L60 29 L43 47" stroke="#000" stroke-width="6" transform="translate(1.5 2)"/>
+    <path d="M32 8 C17 8 7 20 8 34 C9 48 21 55 34 54 C40 53 42 49 39 45 C36 41 40 37 46 38 C54 39 58 32 54 23 C51 14 42 8 32 8 Z M20 24 a3 3 0 1 0 0 .1 M29 17 a3 3 0 1 0 0 .1 M41 19 a3 3 0 1 0 0 .1 M17 35 a3 3 0 1 0 0 .1 M39 44 L57 26 L60 29 L43 47" stroke="url(#chrome)" stroke-width="3.2"/>
+  </g>
+  <path d="M132 163 H168" stroke="url(#line)" stroke-width="1"/>
+  <text x="150" y="184" text-anchor="middle" fill="url(#chrome)" font-family="Arial,sans-serif" font-size="20" font-style="italic" font-weight="900" letter-spacing="-1.4">eakq</text>
+  <path d="M137 195 H163" stroke="#888" stroke-opacity=".5"/>
+  </svg>

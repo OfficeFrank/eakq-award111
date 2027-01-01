@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>حسابات المرشحين | eakq Awards</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #101012; color: #f4f4f5; font: 16px/1.65 Tahoma, Arial, sans-serif; }
+    main { width: min(1000px, calc(100% - 32px)); margin: 40px auto; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(26px, 4vw, 38px); }
+    h2 { font-size: 21px; margin-bottom: 12px; }
+    p, small { color: #b8b8bf; }
+    a { color: #e1e1e5; }
+    .intro { margin-bottom: 24px; }
+    .panel { padding: clamp(16px, 3vw, 26px); background: #1b1b1e; border: 1px solid #3d3d42; border-radius: 16px; margin-bottom: 16px; }
+    .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+    label { display: block; font-weight: bold; margin: 10px 0 5px; }
+    input:not([type=checkbox]), select, button { font: inherit; color: inherit; border: 1px solid #505057; border-radius: 8px; padding: 8px 12px; background: #252529; }
+    input:not([type=checkbox]), select { width: 100%; min-width: 0; }
+    button { cursor: pointer; }
+    button.primary { background: #e0e0e4; color: #161619; border-color: #e0e0e4; font-weight: bold; }
+    button:disabled { opacity: .5; cursor: default; }
+    fieldset { border: 1px solid #44444b; border-radius: 10px; margin: 15px 0; padding: 10px; }
+    legend { padding: 0 5px; font-weight: bold; }
+    .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .checks label { display: flex; gap: 7px; align-items: center; margin: 0; font-size: 14px; font-weight: normal; }
+    input[type=checkbox] { accent-color: #c4c4cb; width: 17px; height: 17px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .account { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #39393e; }
+    .account:last-child { border: 0; }
+    .avatar { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #35353a; object-fit: cover; }
+    .identity { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .account button { font-size: 13px; padding: 5px 8px; }
+    .statuses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+    .statuses label { font-size: 14px; margin-top: 0; }
+    #message { min-height: 1.7em; margin-bottom: 12px; color: #e7e7eb; }
+    :focus-visible { outline: 2px solid #eee; outline-offset: 3px; }
+    @media (max-width: 700px) { .columns, .statuses { grid-template-columns: 1fr; } main { margin: 20px auto; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="intro">
+      <a href="/">العودة إلى عداد النتائج</a>
+      <h1>حسابات المرشحين</h1>
+      <p>أضف حسابات Kick وحدد الفئات التي تظهر فيها للزوار.</p>
+    </div>
+    <p id="message" role="status" aria-live="polite"></p>
+    <div class="columns">
+      <section class="panel">
+        <h2 id="form-title">إضافة حساب</h2>
+        <form id="account-form">
+          <label for="username">اسم مستخدم Kick</label>
+          <input id="username" dir="ltr" placeholder="username" required maxlength="64">
+          <label for="display-name">الاسم المعروض</label>
+          <input id="display-name" maxlength="100" placeholder="اختياري">
+          <div id="kick-id-field" hidden>
+            <label for="kick-id">معرّف حساب Kick</label>
+            <input id="kick-id" dir="ltr">
+          </div>
+          <label for="avatar-url">رابط صورة الحساب</label>
+          <input id="avatar-url" dir="ltr" type="url" placeholder="https://">
+          <label for="avatar-file">أو ارفع صورة</label>
+          <input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp">
+          <small>PNG أو JPEG أو WebP، حتى 1 ميجابايت.</small>
+          <fieldset><legend>الفئات</legend><div class="checks" id="checks"></div></fieldset>
+          <div class="actions">
+            <button class="primary" type="submit">حفظ الحساب</button>
+            <button id="cancel-edit" type="button" hidden>إلغاء التعديل</button>
+          </div>
+        </form>
+      </section>
+      <section class="panel">
+        <h2>الحسابات المضافة</h2>
+        <div id="accounts"></div>
+      </section>
+    </div>
+    <section class="panel">
+      <h2>حالة الفئات</h2>
+      <p>افتح الفئة عندما تريد السماح للزوار باختيار مرشح فيها.</p>
+      <div class="statuses" id="statuses"></div>
+    </section>
+    <p><a href="http://localhost:3000/vote">فتح صفحة التصويت</a></p>
+  </main>
+  <script>
+    const el = id => document.getElementById(id);
+    let state = { categories: [], accounts: [], database: false };
+    let editing = null;
+    let storedAvatar = '';
+    const message = text => { el('message').textContent = text; };
+    async function request(path, data) {
+      const response = await fetch(path, data === undefined ? {} : {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'تعذر حفظ البيانات.');
+      return result;
+    }
+    function resetForm() {
+      editing = null;
+      storedAvatar = '';
+      el('account-form').reset();
+      el('kick-id').readOnly = false;
+      el('form-title').textContent = 'إضافة حساب';
+      el('cancel-edit').hidden = true;
+    }
+    function editAccount(account) {
+      resetForm();
+      editing = account.id;
+      storedAvatar = account.avatar || '';
+      el('username').value = account.username;
+      el('display-name').value = account.displayName;
+      el('kick-id').value = account.kickId || '';
+      el('kick-id').readOnly = state.database;
+      if (storedAvatar.startsWith('https://')) el('avatar-url').value = storedAvatar;
+      for (const input of el('checks').querySelectorAll('input')) input.checked = account.categories.includes(input.value);
+      el('form-title').textContent = 'تعديل الحساب';
+      el('cancel-edit').hidden = false;
+      el('username').focus();
+      el('account-form').scrollIntoView({ block: 'nearest' });
+    }
+    function render() {
+      el('kick-id-field').hidden = !state.database;
+      el('kick-id').required = state.database;
+      el('checks').replaceChildren();
+      for (const category of state.categories) {
+        const label = document.createElement('label');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox'; checkbox.value = category.slug;
+        label.append(checkbox, document.createTextNode(category.name));
+        el('checks').append(label);
+      }
+      el('accounts').replaceChildren();
+      if (!state.accounts.length) {
+        const empty = document.createElement('p');
+        empty.textContent = 'لم تضف أي حساب بعد.';
+        el('accounts').append(empty);
+      }
+      for (const account of state.accounts) {
+        const row = document.createElement('div'); row.className = 'account';
+        const avatar = document.createElement(account.avatar ? 'img' : 'span');
+        avatar.className = 'avatar';
+        if (account.avatar) { avatar.src = account.avatar; avatar.alt = ''; }
+        else avatar.textContent = account.username.slice(0, 1).toUpperCase();
+        const identity = document.createElement('div'); identity.className = 'identity';
+        const name = document.createElement('strong'); name.textContent = account.displayName;
+        const detail = document.createElement('small');
+        detail.textContent = '@' + account.username + ' · ' + account.categories.map(s => state.categories.find(c => c.slug === s)?.name || s).join('، ');
+        identity.append(name, document.createElement('br'), detail);
+        const edit = document.createElement('button'); edit.textContent = 'تعديل'; edit.onclick = () => editAccount(account);
+        const remove = document.createElement('button'); remove.textContent = 'إزالة';
+        remove.onclick = async () => {
+          if (!confirm('إزالة هذا الحساب من قوائم المرشحين؟')) return;
+          try {
+            await request('/nominees/remove', { id: account.id });
+            if (editing === account.id) resetForm();
+            await reload(); message('تمت إزالة الحساب.');
+          } catch (error) { message(error.message); }
+        };
+        row.append(avatar, identity, edit, remove); el('accounts').append(row);
+      }
+      el('statuses').replaceChildren();
+      for (const category of state.categories) {
+        const group = document.createElement('div');
+        const label = document.createElement('label'); label.textContent = category.name; label.htmlFor = 'status-' + category.slug;
+        const select = document.createElement('select'); select.id = label.htmlFor;
+        for (const [value, title] of Object.entries({ not_started: 'لم يبدأ', open: 'مفتوح', closed: 'مغلق', announced: 'أُعلنت النتائج' })) {
+          const option = document.createElement('option'); option.value = value; option.textContent = title; select.append(option);
+        }
+        select.value = category.status;
+        select.onchange = async () => {
+          const old = category.status;
+          select.disabled = true;
+          try { await request('/category-status', { slug: category.slug, status: select.value }); category.status = select.value; message('تم تحديث حالة الفئة.'); }
+          catch (error) { select.value = old; message(error.message); }
+          finally { select.disabled = false; }
+        };
+        group.append(label, select); el('statuses').append(group);
+      }
+    }
+    async function reload() { state = await request('/nominees'); render(); }
+    el('cancel-edit').onclick = resetForm;
+    el('avatar-url').oninput = () => { el('avatar-file').value = ''; storedAvatar = ''; };
+    function readImage(file) {
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 1048576) throw new Error('اختر صورة PNG أو JPEG أو WebP حتى 1 ميجابايت.');
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error('تعذر قراءة الصورة.'));
+        reader.readAsDataURL(file);
+      });
+    }
+    el('account-form').onsubmit = async event => {
+      event.preventDefault();
+      const button = event.submitter; button.disabled = true;
+      try {
+        const file = el('avatar-file').files[0];
+        const avatar = file ? await readImage(file) : (el('avatar-url').value.trim() || storedAvatar);
+        const categories = [...el('checks').querySelectorAll('input:checked')].map(input => input.value);
+        await request('/nominees', { id: editing, kickId: el('kick-id').value, username: el('username').value,
+          displayName: el('display-name').value, avatar, categories });
+        resetForm(); await reload(); message('تم حفظ حساب المرشح.');
+      } catch (error) { message(error.message); }
+      finally { button.disabled = false; }
+    };
+    reload().catch(error => message(error.message));
+  </script>
+</body>
+</html>
