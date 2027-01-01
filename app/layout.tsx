@@ -5,6 +5,8 @@ import '@fontsource/ibm-plex-sans-arabic/600.css';
 import '@fontsource/ibm-plex-sans-arabic/700.css';
 import '@fontsource/space-grotesk/500.css';
 import '@fontsource/space-grotesk/700.css';
+import '@fontsource/changa/700.css';
+import '@fontsource/changa/800.css';
 import './globals.css';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';

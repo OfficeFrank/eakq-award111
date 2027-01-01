@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowDown, ArrowLeft, Trophy } from 'lucide-react';
 import { AmbientTrophy } from '@/components/ambient-trophy';
 import { CardCorners } from '@/components/card-corners';
+import { YearMark } from '@/components/year-mark';
 import { AwardGrid } from '@/components/award-grid';
 import { ResultsCountdown } from '@/components/results-countdown';
 import { AutoRefresh } from '@/components/auto-refresh';
@@ -20,10 +21,10 @@ export default async function Home() {
           <CardCorners />
           <div className="hero-copy">
             <span className="hero-status"><i />{status}</span>
-            <h1 dir="auto" aria-label={`${heading} 2026`}><span className="hero-title">{heading}</span>
-              <span className="hero-year" dir="ltr"><span className="hero-year-shine" aria-hidden="true">2026</span>2026</span>
+            <p className="hero-brand" dir="auto">{heading}</p>
+            <h1 aria-label={`${settings.subtitle} 2026`}><span className="hero-title" dir="auto">{settings.subtitle}</span>
+              <YearMark />
             </h1>
-            <h2>{settings.subtitle}</h2>
             <p>{settings.description}</p>
             {settings.awardDate && <p className="hero-date">{settings.awardDate}</p>}
             <div className="hero-actions">
