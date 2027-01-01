@@ -1,26 +1,44 @@
-import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
-import { AwardArtPreview } from './award-art-preview';
-import { shieldArt, shieldModel, statusLabels } from '@/lib/presentation';
-import type { Category } from '@/lib/types';
+'use client';
 
-export function AwardGrid({ categories, voting = false }: { categories: Category[]; voting?: boolean }) {
+import Link from 'next/link';
+import { useRef, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { AmbientTrophy } from './ambient-trophy';
+import { VoteChoicePanel } from './vote-choice-panel';
+import { shieldArt, shieldModel, statusLabels } from '@/lib/presentation';
+import type { Category, Nominee } from '@/lib/types';
+
+export function AwardGrid({ categories, nominees }: { categories: Category[]; nominees: Nominee[] }) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const trigger = useRef<HTMLAnchorElement | null>(null);
+  const category = categories.find(c => c.slug === selected);
+  function close() {
+    setSelected(null);
+    requestAnimationFrame(() => trigger.current?.focus());
+  }
   if (!categories.length) return <p className="notice">لا توجد فئات متاحة حاليًا.</p>;
-  return <div className="award-grid">
+  return <><div className="award-grid">
     {categories.map((category, index) => <article key={category.slug} className="award-tile">
       <div className="tile-top">
         <span className="tile-number" dir="ltr">{String(index + 1).padStart(2, '0')}</span>
         <span className="status"><i className={category.status === 'open' ? 'open' : ''} />{statusLabels[category.status]}</span>
       </div>
-      <AwardArtPreview href={`/${voting ? 'vote' : 'awards'}/${category.slug}`} image={shieldArt(category)} name={category.name}
-        modelUrl={shieldModel(category)} />
+      <div className="tile-art"><AmbientTrophy image={shieldArt(category)} model={shieldModel(category)} alt={`درع ${category.name}`} /></div>
       <div className="tile-copy">
-        <h3><Link href={`/${voting ? 'vote' : 'awards'}/${category.slug}`}>{category.name}</Link></h3>
+        <h3>{category.name}</h3>
         <p>{category.description}</p>
         <div className="tile-actions">
-          <Link className="tile-detail" href={`/${voting ? 'vote' : 'awards'}/${category.slug}`}>{voting ? 'اختيار مرشح' : 'تفاصيل الجائزة'} <ArrowLeft size={16} /></Link>
+          <Link className="tile-detail" href={`/vote/${category.slug}`} aria-haspopup="dialog"
+            aria-label={`اختيار مرشح لفئة ${category.name}`} onClick={event => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault(); trigger.current = event.currentTarget; setSelected(category.slug);
+            }}>اختيار مرشح <ArrowLeft size={16} /></Link>
         </div>
       </div>
     </article>)}
-  </div>;
+  </div>
+    {category && <VoteChoicePanel category={category} categories={categories}
+      nominees={nominees.filter(n => n.categorySlug === category.slug)}
+      onClose={close} onNavigate={setSelected} />}
+  </>;
 }

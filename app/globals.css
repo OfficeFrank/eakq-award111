@@ -102,7 +102,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset:
 .text-link { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #ddd; white-space: nowrap; font-size: 14px; }
 .text-link:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 .award-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
-.award-tile { display: flex; flex-direction: column; padding: 15px; border-radius: 16px; border: 1px solid #303033; background: linear-gradient(160deg, #202023, #131315 62%); }
+.award-tile { position: relative; display: flex; flex-direction: column; padding: 15px; border-radius: 16px; border: 1px solid #303033; background: linear-gradient(160deg, #202023, #131315 62%); }
+.award-tile .tile-detail::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: 16px; }
+.award-tile .tile-detail:focus-visible::after { outline: 2px solid #ddd; outline-offset: 3px; }
 .award-tile:hover, .award-tile:focus-within { border-color: #626268; }
 .tile-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .tile-number { font: 500 13px/1 var(--latin); color: #929299; }
@@ -369,8 +371,8 @@ body:has(.nominee-dialog[open]) { overflow: hidden; }
 .nominee-dialog-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 22px; border-top: 1px solid #424248; background: #202023; }
 .nominee-dialog-footer > span { color: #d2d2d7; font-size: 14px; }
 .nominee-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
-.nominee-steps a { display: grid; place-items: center; min-width: 27px; min-height: 28px; border-radius: 6px; color: #b7b7bd; font: 500 11px var(--latin); }
-.nominee-steps a:hover, .nominee-steps a.active { background: #39393f; color: #fff; }
+.nominee-steps a, .nominee-steps button { display: grid; place-items: center; min-width: 27px; min-height: 28px; border: 0; background: transparent; border-radius: 6px; color: #b7b7bd; font: 500 11px var(--latin); }
+.nominee-steps a:hover, .nominee-steps a.active, .nominee-steps button:hover, .nominee-steps button.active { background: #39393f; color: #fff; }
 .nominee-review { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid #55555c; background: #29292d; border-radius: 8px; padding: 7px 12px; font-size: 14px; font-weight: 600; }
 .nominee-review:hover { background: #37373c; }
 .vote-review { display: grid; gap: 8px; margin: 16px 0; }

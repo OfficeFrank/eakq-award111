@@ -7,7 +7,7 @@ import { AutoRefresh } from '@/components/auto-refresh';
 import { getSiteData } from '@/lib/data';
 
 export default async function Home() {
-  const { categories, settings, unavailable } = await getSiteData();
+  const { categories, nominees, settings, unavailable } = await getSiteData();
   const open = categories.some(c => c.status === 'open');
   const status = open ? 'التصويت مفتوح' : categories.every(c => c.status === 'not_started') ? 'التصويت لم يبدأ' : 'تابع حالة الجوائز';
   return <>
@@ -40,7 +40,7 @@ export default async function Home() {
         <Link href="/awards" className="text-link">جميع الجوائز <ArrowLeft size={17} /></Link>
       </div>
       {unavailable && <p className="notice">تعذر تحميل البيانات المحدثة. المعروض حاليًا هو قائمة الفئات الأساسية.</p>}
-      <AwardGrid categories={categories} />
+      <AwardGrid categories={categories} nominees={nominees} />
     </section>
   </>;
 }

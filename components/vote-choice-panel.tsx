@@ -10,8 +10,9 @@ import { MAX_VOTE_CHOICES } from '@/lib/vote-drafts.mjs';
 import { useVoteDrafts } from './vote-drafts-provider';
 import { useKickSession } from './kick-session-provider';
 
-export function VoteChoicePanel({ category, categories, nominees }: {
+export function VoteChoicePanel({ category, categories, nominees, onClose, onNavigate }: {
   category: Category; categories: Category[]; nominees: Nominee[];
+  onClose?: () => void; onNavigate?: (slug: string) => void;
 }) {
   const { drafts, choose } = useVoteDrafts();
   const { user } = useKickSession();
@@ -30,8 +31,9 @@ export function VoteChoicePanel({ category, categories, nominees }: {
     if (element && !element.open) element.showModal();
     return () => { if (element?.open) element.close(); };
   }, []);
+  useEffect(() => { setQuery(''); setMessage(''); }, [category.slug]);
 
-  function close() { router.push('/vote'); }
+  function close() { if (onClose) onClose(); else router.push('/vote'); }
   function select(nominee: Nominee) {
     const saved = choose(category.slug, { id: nominee.id, name: nominee.displayName });
     setMessage(saved ? 'حُفظ اختيارك على هذا الجهاز.' : `وصلت إلى ${MAX_VOTE_CHOICES} اختيارات. أزل اختيارًا سابقًا أولًا.`);
@@ -90,7 +92,10 @@ export function VoteChoicePanel({ category, categories, nominees }: {
       <footer className="nominee-dialog-footer">
         <span>اختر مرشحًا واحدًا</span>
         <nav className="nominee-steps" aria-label="فئات التصويت">
-          {categories.map((c, i) => <Link key={c.slug} href={`/vote/${c.slug}`}
+          {categories.map((c, i) => onNavigate ? <button key={c.slug} type="button"
+            aria-label={c.name} aria-current={c.slug === category.slug ? 'page' : undefined}
+            className={c.slug === category.slug ? 'active' : ''} onClick={() => onNavigate(c.slug)}>
+            {String(i + 1).padStart(2, '0')}</button> : <Link key={c.slug} href={`/vote/${c.slug}`}
             aria-label={c.name} aria-current={c.slug === category.slug ? 'page' : undefined}
             className={c.slug === category.slug ? 'active' : ''}>{String(i + 1).padStart(2, '0')}</Link>)}
         </nav>
