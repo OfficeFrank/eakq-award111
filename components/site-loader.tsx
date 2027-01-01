@@ -26,15 +26,15 @@ export function SiteLoader({ logoUrl }: { logoUrl: string | null }) {
     window.addEventListener('load', onLoad, { once: true });
     const tick = (now: number) => {
       const elapsed = now - start;
-      if (!finishAt && elapsed >= 420 && (loaded || elapsed >= 850)) {
+      if (!finishAt && elapsed >= 1450 && (loaded || elapsed >= 1850)) {
         finishAt = now;
         finishFrom = current;
       }
       if (finishAt) {
-        const part = Math.min(1, (now - finishAt) / 150);
+        const part = Math.min(1, (now - finishAt) / 260);
         current = Math.round(finishFrom + (100 - finishFrom) * (1 - Math.pow(1 - part, 3)));
       } else {
-        current = Math.min(88, Math.round(88 * (1 - Math.pow(1 - Math.min(elapsed / 700, 1), 2))));
+        current = Math.min(92, Math.round(92 * (1 - Math.pow(1 - Math.min(elapsed / 1700, 1), 1.35))));
       }
       setProgress(current);
       if (current >= 100) {
@@ -76,7 +76,10 @@ export function SiteLoader({ logoUrl }: { logoUrl: string | null }) {
     </div>
     <div className="loader-center" aria-hidden="true">
       <div className="loader-mark">
-        <img src={logo} alt="" fetchPriority="high" onError={() => { if (logo !== '/brand/eakq-eagle.png') setLogo('/brand/eakq-eagle.png'); }} />
+        <div className="loader-emblem">
+          {Array.from({ length: 12 }, (_, i) => <img key={i} className="loader-extrusion" src={logo} alt="" style={{ '--depth': 12 - i } as React.CSSProperties} />)}
+          <img className="loader-face" src={logo} alt="" fetchPriority="high" onError={() => { if (logo !== '/brand/eakq-eagle.png') setLogo('/brand/eakq-eagle.png'); }} />
+        </div>
       </div>
       <div className="loader-progress">
         <div className="loader-track"><span style={{ width: `${progress}%` }} /></div>

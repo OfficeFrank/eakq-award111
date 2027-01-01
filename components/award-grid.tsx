@@ -8,6 +8,16 @@ import { VoteChoicePanel } from './vote-choice-panel';
 import { shieldArt, shieldModel, statusLabels } from '@/lib/presentation';
 import type { Category, Nominee } from '@/lib/types';
 
+function CardCorners() {
+  return <div className="card-corners" aria-hidden="true">
+    {['top-right', 'top-left', 'bottom-right', 'bottom-left'].map(corner =>
+      <svg key={corner} className={`card-corner ${corner}`} viewBox="0 0 30 30" fill="none">
+        <path d="M1 19 7 14 7 7 14 7 19 1 M2 25 11 17 11 11 17 11 25 2" stroke="currentColor" strokeWidth="1" />
+        <path d="M14 14c-2 3-1 5 2 5 1 0 2-1 2-2 0 2-1 3-2 4h5c-1-1-2-2-2-4 0 1 1 2 2 2 3 0 4-2 2-5l-4-5z" fill="currentColor" />
+      </svg>)}
+  </div>;
+}
+
 export function AwardGrid({ categories, nominees }: { categories: Category[]; nominees: Nominee[] }) {
   const [selected, setSelected] = useState<string | null>(null);
   const trigger = useRef<HTMLAnchorElement | null>(null);
@@ -19,6 +29,7 @@ export function AwardGrid({ categories, nominees }: { categories: Category[]; no
   if (!categories.length) return <p className="notice">لا توجد فئات متاحة حاليًا.</p>;
   return <><div className="award-grid">
     {categories.map((category, index) => <article key={category.slug} className="award-tile">
+      <CardCorners />
       <div className="tile-top">
         <span className="tile-number" dir="ltr">{String(index + 1).padStart(2, '0')}</span>
         <span className="status"><i className={category.status === 'open' ? 'open' : ''} />{statusLabels[category.status]}</span>
