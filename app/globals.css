@@ -406,3 +406,49 @@ body:has(.nominee-dialog[open]) { overflow: hidden; }
 .kick-login-page .text-link { margin-top: 14px; }
 .vote-submit { display: grid; gap: 10px; margin-bottom: 14px; }
 .vote-submit .button { width: fit-content; }
+.footer-control-link:hover { color: #fff; }
+.footer-control-link:focus-visible { outline: 2px solid #ddd; outline-offset: 4px; border-radius: 3px; }
+.admin-page { padding-block: 48px 72px; min-height: 65vh; }
+.admin-shell { max-width: 1080px; margin-inline: auto; }
+.admin-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-heading h1, .admin-login h1 { font-size: 30px; margin: 0; }
+.admin-heading p, .admin-surface p { color: var(--muted); margin: 4px 0 12px; }
+.admin-surface { background: #1b1b1f; border: 1px solid #414147; border-radius: 16px; padding: 22px; }
+.admin-login { max-width: 420px; margin-inline: auto; }
+.admin-login > svg { color: #c8c8d0; margin-bottom: 8px; }
+.admin-surface h2 { font-size: 21px; margin: 0 0 12px; }
+.admin-surface form, .admin-surface > label { display: grid; gap: 12px; }
+.admin-surface label { display: grid; gap: 5px; font-size: 14px; font-weight: 600; }
+.admin-surface input:not([type=checkbox]), .admin-surface select {
+  width: 100%; min-width: 0; border: 1px solid #515158; background: #242428; color: #f4f4f5;
+  border-radius: 8px; padding: 9px 11px; font: inherit;
+}
+.admin-page button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid #515158; border-radius: 8px; background: #28282d; color: #eee; padding: 8px 13px; font: inherit; cursor: pointer; }
+.admin-page button:hover { border-color: #aaaab3; }
+.admin-page button:disabled { opacity: .55; cursor: wait; }
+.admin-page button.admin-primary { color: #151518; background: #d6d6dc; border-color: #d6d6dc; font-weight: 700; }
+.admin-page :focus-visible { outline: 2px solid #eee; outline-offset: 3px; }
+.admin-tabs, .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.admin-tabs { margin-block: 20px; }
+.admin-tabs button[aria-current=page] { background: #d6d6dc; color: #161618; border-color: #d6d6dc; }
+.admin-columns { display: grid; grid-template-columns: minmax(280px, .9fr) minmax(300px, 1.1fr); gap: 16px; align-items: start; }
+.admin-surface fieldset { border: 1px solid #48484e; border-radius: 10px; padding: 12px; min-width: 0; }
+.admin-surface legend { padding-inline: 5px; font-weight: 600; }
+.admin-checks { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
+.admin-checks label { display: flex; align-items: center; gap: 7px; font-weight: 500; }
+.admin-checks input[type=checkbox] { accent-color: #c6c6cf; width: 17px; height: 17px; flex: none; }
+.admin-account-list article { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-block: 13px; border-bottom: 1px solid #414147; }
+.admin-account-list small { display: block; color: var(--muted); overflow-wrap: anywhere; }
+.admin-account-list .admin-actions button { padding: 5px 8px; font-size: 13px; }
+.admin-message { padding: 10px 14px; border: 1px solid #55555d; border-radius: 9px; background: #29292e; color: #eee; margin-block: 12px; }
+.admin-narrow { max-width: 560px; }
+.admin-status { display: grid !important; gap: 5px; }
+.admin-back { display: inline-block; margin-top: 20px; color: var(--muted); }
+.nominee-discord { overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .admin-page { padding-block: 24px 40px; }
+  .admin-columns { grid-template-columns: 1fr; }
+  .admin-surface { padding: 15px; }
+  .admin-heading { align-items: flex-start; flex-wrap: wrap; }
+  .admin-checks { grid-template-columns: 1fr; }
+}

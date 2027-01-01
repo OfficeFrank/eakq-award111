@@ -79,6 +79,7 @@ export function VoteChoicePanel({ category, categories, nominees }: {
                 <span className="nominee-pick-avatar nominee-pick-placeholder"><UsersRound size={25} /></span>}
               <strong dir="auto">{n.displayName}</strong>
               {n.displayName !== n.username && <small dir="ltr">@{n.username}</small>}
+              {n.discord && <small dir="ltr">Discord · {n.discord}</small>}
             </button>;
           })}
         </div>}

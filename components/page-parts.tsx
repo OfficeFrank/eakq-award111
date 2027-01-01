@@ -31,11 +31,13 @@ export function NomineeCard({ nominee }: { nominee: Nominee }) {
       <span className="avatar avatar-placeholder" aria-hidden="true"><UsersRound size={25} /></span>}
     <div className="nominee-identity">
       <h3>{nominee.displayName}</h3><p dir="ltr">@{nominee.username}</p>
+      {nominee.discord && <p className="nominee-discord" dir="ltr">Discord · {nominee.discord}</p>}
       {nominee.description && <p className="nominee-description">{nominee.description}</p>}
       {nominee.votes !== null && <span className="meta-pill">{nominee.votes.toLocaleString('ar')} صوت</span>}
     </div>
     <div className="nominee-actions">
       <a className="button button-secondary" href={nominee.profileUrl} target="_blank" rel="noreferrer">عرض الحساب على Kick <ArrowLeft size={15} /></a>
+      {nominee.discordId && <a className="button button-secondary" href={`https://discord.com/users/${nominee.discordId}`} target="_blank" rel="noreferrer">حساب Discord <ArrowLeft size={15} /></a>}
       <Link className="button button-secondary" href={`/vote/${nominee.categorySlug}`}>فتح فئة التصويت <ArrowLeft size={15} /></Link>
     </div>
   </article>;

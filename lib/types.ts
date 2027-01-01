@@ -19,6 +19,8 @@ export type Nominee = {
   displayName: string;
   avatar: string | null;
   profileUrl: string;
+  discord?: string | null;
+  discordId?: string | null;
   description: string;
   votes: number | null;
 };

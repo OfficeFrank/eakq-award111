@@ -49,6 +49,7 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
         WHERE c.active GROUP BY c.id ORDER BY c.sort_order, c.id`),
       pool.query(`SELECT n.id, c.slug AS category_slug, n.description,
         k.kick_id, k.username, k.display_name, k.avatar_url, k.profile_url,
+        (SELECT value FROM website_settings WHERE key = 'nomineeDiscord:' || k.kick_id) AS discord,
         count(v.id) AS vote_count, c.status
         FROM nominees n JOIN categories c ON c.id = n.category_id
         JOIN kick_accounts k ON k.kick_id = n.kick_id
@@ -59,7 +60,7 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
         JOIN categories c ON c.id = w.category_id
         JOIN nominees n ON n.id = w.nominee_id
         WHERE c.active AND n.active AND c.status = 'announced' AND w.published_at IS NOT NULL`),
-      pool.query('SELECT key, value FROM website_settings')
+      pool.query('SELECT key, value FROM website_settings WHERE key = ANY($1::text[])', [Object.keys(defaultSettings)])
     ]);
     const stored = Object.fromEntries(settings.rows.map(r => [r.key, r.value]));
     const effective: SiteSettings = {
@@ -76,6 +77,8 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
         id: String(r.id), categorySlug: r.category_slug, kickId: r.kick_id,
         username: r.username, displayName: r.display_name, avatar: r.avatar_url,
         profileUrl: r.profile_url, description: r.description,
+        discord: typeof r.discord?.username === 'string' ? r.discord.username : null,
+        discordId: typeof r.discord?.id === 'string' ? r.discord.id : null,
         votes: effective.publicStatistics && (r.status === 'open' || r.status === 'closed' || r.status === 'announced')
           ? Number(r.vote_count) : null
       } satisfies Nominee)),
