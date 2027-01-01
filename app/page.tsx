@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { ArrowDown, ArrowLeft, Box, Trophy } from 'lucide-react';
+import { ArrowDown, ArrowLeft, Trophy } from 'lucide-react';
+import { AmbientTrophy } from '@/components/ambient-trophy';
 import { AwardGrid } from '@/components/award-grid';
 import { ResultsCountdown } from '@/components/results-countdown';
 import { AutoRefresh } from '@/components/auto-refresh';
@@ -27,8 +28,7 @@ export default async function Home() {
           </div>
           <div className="hero-art">
             <div className="hero-art-halo" aria-hidden="true" />
-            <img src="/art/awards/signature.png" alt="مجسم شعار نسر eakq الفضي على قاعدة معدنية" fetchPriority="high" />
-            <Link href="/trophy" className="model-link"><Box size={15} /> عرض المجسم</Link>
+            <AmbientTrophy image="/art/awards/signature.png" model="/art/awards/signature.glb" alt="مجسم شعار نسر eakq الفضي على قاعدة معدنية" />
           </div>
         </div>
         <ResultsCountdown target={settings.resultsAnnouncementAt} initialNow={Date.now()} />

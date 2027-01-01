@@ -102,18 +102,24 @@ button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset:
 .text-link { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #ddd; white-space: nowrap; font-size: 14px; }
 .text-link:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 .award-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
-.spotlight-card.award-tile { display: flex; flex-direction: column; padding: 15px; border-radius: 16px; border: 1px solid #303033; background: linear-gradient(160deg, #202023, #131315 62%); box-shadow: none; transition: border-color .2s; }
+.award-tile { display: flex; flex-direction: column; padding: 15px; border-radius: 16px; border: 1px solid #303033; background: linear-gradient(160deg, #202023, #131315 62%); }
 .award-tile:hover, .award-tile:focus-within { border-color: #626268; }
 .tile-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .tile-number { font: 500 13px/1 var(--latin); color: #929299; }
 .tile-top .status { font-size: 12px; }
 .tile-art { position: relative; display: grid; place-items: center; min-height: 180px; height: clamp(170px, 17vw, 250px); }
-.tile-art img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .25s ease; }
-.tile-art:hover img { transform: translateY(-4px); }
-.tile-art.preview-ready > img { opacity: 0; }
-.viewer-preview { position: absolute; inset: 0; pointer-events: none; }
-.viewer-preview .viewer-canvas { height: 100%; background: transparent; }
-.viewer-preview canvas { display: block; }
+.ambient-trophy { position: relative; isolation: isolate; display: grid; place-items: center; width: 100%; height: 100%; min-width: 0; overflow: hidden; pointer-events: none; }
+.ambient-trophy::before { content: ""; position: absolute; z-index: -1; inset: 10% -12%; background: url("/art/trophy-waves.svg") center / 100% 100% no-repeat; opacity: .48; animation: trophy-waves 20s ease-in-out infinite alternate; }
+.ambient-trophy img, .ambient-trophy canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ambient-trophy img { animation: trophy-float 7s ease-in-out infinite alternate; }
+.ambient-trophy canvas { position: absolute; inset: 0; opacity: 0; }
+.ambient-trophy.is-ready img { opacity: 0; animation: none; }
+.ambient-trophy.is-ready canvas { opacity: 1; }
+.hero-art .ambient-trophy { height: clamp(270px, 34vw, 510px); }
+.hero-art .ambient-trophy::before { opacity: .65; inset: 8% -5%; }
+.detail-art .ambient-trophy { width: min(340px, 95%); height: 280px; }
+@keyframes trophy-waves { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
+@keyframes trophy-float { from { transform: translateY(1px) rotate(-.5deg); } to { transform: translateY(-3px) rotate(.5deg); } }
 .tile-copy { display: flex; flex: 1; flex-direction: column; border-top: 1px solid #303033; padding-top: 12px; }
 .tile-copy h3 { font-size: clamp(19px, 1.65vw, 25px); font-weight: 700; line-height: 1.4; margin: 0; }
 .tile-copy h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -140,7 +146,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset:
 .page-heading h1 { font-size: clamp(35px, 4.6vw, 65px); line-height: 1.25; font-weight: 700; letter-spacing: -.04em; margin: 0; }
 .detail-stage { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 22px; border: 1px solid var(--line); background: var(--surface); overflow: hidden; border-radius: 18px; }
 .detail-art { display: grid; place-items: center; min-height: 280px; background: radial-gradient(ellipse at center, #37373b, #151517 72%); }
-.detail-art img { width: min(260px, 90%); }
 .detail-copy { padding: 22px; }
 .detail-copy h2 { font-size: 29px; margin: 8px 0 0; font-weight: 700; }
 .detail-copy p { color: var(--muted); margin: 4px 0 18px; }
@@ -288,7 +293,7 @@ body:has(.votes-dialog[open]) { overflow: hidden; }
   .section-heading p { font-size: 14px; }
   .section-heading .text-link { font-size: 12px; gap: 3px; padding-top: 6px; }
   .hero-actions .button { flex: 1; padding-inline: 8px; font-size: 13px; gap: 5px; }
-  .spotlight-card.award-tile { padding: 10px; border-radius: 12px; }
+  .award-tile { padding: 10px; border-radius: 12px; }
   .tile-top .status { font-size: 10px; gap: 4px; }
   .tile-top .status i { width: 5px; height: 5px; }
   .tile-copy h3 { font-size: 17px; }
@@ -298,6 +303,7 @@ body:has(.votes-dialog[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wave-group { animation: none !important; }
+  .ambient-trophy img, .ambient-trophy::before { animation: none !important; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 

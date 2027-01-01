@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="fade">
+      <stop stop-color="#aeb1bb" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#c7c9d0" stop-opacity=".45"/>
+      <stop offset=".68" stop-color="#aeb1bb" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#aeb1bb" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#fade)" stroke-width="1">
+    <path d="M-60 90 C60 5 120 195 260 117 S440 35 660 122"/>
+    <path d="M-60 104 C60 19 120 209 260 131 S440 49 660 136"/>
+    <path d="M-60 118 C60 33 120 223 260 145 S440 63 660 150"/>
+    <path d="M-60 132 C60 47 120 237 260 159 S440 77 660 164"/>
+    <path d="M-60 146 C60 61 120 251 260 173 S440 91 660 178"/>
+    <path d="M-60 160 C60 75 120 265 260 187 S440 105 660 192"/>
+    <path d="M-60 174 C60 89 120 279 260 201 S440 119 660 206"/>
+    <path d="M-60 188 C60 103 120 293 260 215 S440 133 660 220"/>
+  </g>
+</svg>

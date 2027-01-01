@@ -1,7 +1,6 @@
-import Link from 'next/link';
-import { Box } from 'lucide-react';
+import { AmbientTrophy } from '@/components/ambient-trophy';
 import { notFound } from 'next/navigation';
-import { shieldArt } from '@/lib/presentation';
+import { shieldArt, shieldModel } from '@/lib/presentation';
 import { EmptyState, NomineeCard, PageHeading, StatusBadge } from '@/components/page-parts';
 import { getSiteData } from '@/lib/data';
 
@@ -16,11 +15,10 @@ export default async function AwardDetail({ params }: { params: Promise<{ slug: 
   return <div className="wrap inner-page">
     <PageHeading title={category.name} breadcrumb="تفاصيل الجائزة" description={category.description} />
     <div className="detail-stage">
-      <div className="detail-art"><img src={shieldArt(category)} alt={`درع ${category.name}`} /></div>
+      <div className="detail-art"><AmbientTrophy image={shieldArt(category)} model={shieldModel(category)} alt={`درع ${category.name}`} /></div>
       <div className="detail-copy"><StatusBadge category={category} />
         <h2>درع {category.name}</h2>
-        <p>استكشف تصميم الدرع وتفاصيل الجائزة في عرض ثلاثي الأبعاد.</p>
-        <Link className="button button-secondary" href={`/awards/${slug}/shield`}><Box size={18} /> عرض المجسم</Link>
+        <p>تصميم الدرع ومرشحو الجائزة.</p>
       </div>
     </div>
     {winningNominee && <div className="notice">الفائز المعلن · {winningNominee.displayName}</div>}

@@ -2,25 +2,24 @@
 
 import Link from 'next/link';
 import { Fragment, useState } from 'react';
-import { ArrowLeft, Box } from 'lucide-react';
-import SpotlightCard from './react-bits/SpotlightCard';
-import { shieldArt, statusLabels } from '@/lib/presentation';
+import { ArrowLeft } from 'lucide-react';
+import { AmbientTrophy } from './ambient-trophy';
+import { shieldArt, shieldModel, statusLabels } from '@/lib/presentation';
 import type { Category } from '@/lib/types';
 
 function Preview({ category, index, count }: { category: Category; index: number; count: number }) {
-  return <SpotlightCard className="exhibit-stage" spotlightColor="#ffffff" intensity={0.08} borderGlow={0} flare={false}>
+  return <article className="exhibit-stage">
     <div className="exhibit-topline"><span>درع الجائزة</span><span dir="ltr">{String(index + 1).padStart(2,'0')} / {String(count).padStart(2,'0')}</span></div>
     <div className="exhibit-image" key={category.slug}>
-      <img src={shieldArt(category)} alt={`درع ${category.name}`} />
+      <AmbientTrophy image={shieldArt(category)} model={shieldModel(category)} alt={`درع ${category.name}`} />
     </div>
     <div className="exhibit-bottom">
       <div><h3>{category.name}</h3><p>{category.description}</p></div>
       <div className="exhibit-actions">
         <Link href={`/awards/${category.slug}`} className="exhibit-link">تفاصيل الجائزة <ArrowLeft size={17} /></Link>
-        <Link href={`/awards/${category.slug}/shield`} className="exhibit-model" aria-label="عرض الدرع ثلاثي الأبعاد"><Box size={19} /></Link>
       </div>
     </div>
-  </SpotlightCard>;
+  </article>;
 }
 
 export function AwardExhibition({ categories }: { categories: Category[] }) {
